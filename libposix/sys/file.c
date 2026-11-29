@@ -65,7 +65,7 @@ kfile_posix(WIN_TASK *Task, WIN_VNODE *Node, struct kinfo_file *buf)
 		buf->va_size = info.st_size;
 	}else{
 		WIN_ERR("vfs_fstat(%d): %s\n", Node->Handle, win_strerror(GetLastError()));
-		vfs_ktrace(L"kfile_posix", STRUCT_VNODE, Node);
+//vfs_ktrace(L"kfile_posix", STRUCT_VNODE, Node);
 	}
 	return(buf + 1);
 }

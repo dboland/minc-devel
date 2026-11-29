@@ -67,7 +67,7 @@ SigExceptionProc(PEXCEPTION_POINTERS ExceptionInfo)
 		WIN_ERR("Exception(0x%X) in %ls at 0x%x\n", dwExceptionCode, szModule, pContext->Eip);
 	}
 	if (__SignalProc(dwCtrlType, pContext)){
-		lResult = EXCEPTION_CONTINUE_SEARCH;	/* httpd.exe */
+		SetEvent(__Interrupt);
 	}
 	return(lResult);
 }

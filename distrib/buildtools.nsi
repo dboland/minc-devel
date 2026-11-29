@@ -94,7 +94,13 @@ Section
 	DetailPrint "Cleaning up..."
 	RMDir /r "$INSTDIR\miniroot"
 	Delete "$INSTDIR\*.cmd"
+	IfFileExists bsd.dll +2 0
+	Abort "Installation failed. See Details."
 SectionEnd
+Function .onInit
+        IfFileExists $INSTDIR\usr\lib\libcrypto.a 0 +2
+        SectionSetFlags ${SecBase} "0"
+FunctionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
 !insertmacro MUI_DESCRIPTION_TEXT ${SecBase} "OpenBSD 6.1 Base libraries"

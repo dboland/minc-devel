@@ -42,16 +42,16 @@ disk_init(void)
 	CHAR szMessage[MAX_MESSAGE];
 	LONG lResult;
 
-	/* Initialize the disklist.  Called by main() before autoconfiguration.
+	/* Initialize the disklist. Called by main() before autoconfiguration.
 	 */
 	if (!vfs_setconf(&cfData, dwFlags)){
 		return;
 	}else while (vfs_getconf(&cfData, dwFlags)){
 		if (cfData.FSType == FS_TYPE_DRIVE){
 			drive_lookup(&cfData, dwFlags, &fsInfo);
-			if (!drive_match(&cfData, &fsInfo)){
+			if (drive_match(&cfData, &fsInfo)){
 				msgbuf_DRIVE(&cfData, &fsInfo, szMessage);
-				WIN_ERR(szMessage);
+//				WIN_ERR(szMessage);
 			}
 		}
 	}

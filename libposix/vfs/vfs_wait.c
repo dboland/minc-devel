@@ -51,7 +51,7 @@ WaitNoHang(WIN_TASK *Children[], DWORD Status, WIN_RUSAGE *Result)
 
 	while (pwTask = *Children++){
 		if (pwTask->Flags & WIN_PS_NOZOMBIE){   /* recursive wait (NSIS Installer) */
-			ProcCloseTask(pwTask->TaskId);
+			ProcFreeTask(pwTask->TaskId);
 		}else if (pwTask->Flags & WIN_PS_ZOMBIE){
 			Result->TaskId = pwTask->TaskId;
 			Result->Status = pwTask->Status;

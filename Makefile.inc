@@ -29,12 +29,9 @@ IMGBASE_LIBPERL=	0x0F600000 # 3.00 Mb
 
 BUILD= $(shell date +%s)
 
-# In GCC 6.3.0, -ffixed-ebx crashes compilation
-
 CC= gcc
+LDFLAGS= --disable-auto-import
 
 CFLAGS= -ffreestanding -Wl,--disable-auto-import
 CFLAGS+= -Wimplicit-function-declaration -Werror
 CFLAGS+= -Wno-pointer-sign
-
-LDFLAGS= --disable-auto-import

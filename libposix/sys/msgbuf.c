@@ -98,7 +98,8 @@ msgbuf_WINSOCK(WIN_IFDATA *Config, WIN_IFDRIVER *Driver, LPSTR Result)
 		psz += sprintf(psz, "+ not configured: ");
 	}
 	psz += sprintf(psz, "%ls", Driver->AdapterName);
-	psz += sprintf(psz, ", index %d", pwDevice->Index);
+	psz += sprintf(psz, ", ifindex %d", pwDevice->Index);
+	psz += sprintf(psz, ", iftype %d", Driver->IfType);
 	psz += sprintf(psz, ", type 0x%04x", Config->DeviceType);
 	psz += sprintf(psz, ", flags 0x%x", Config->Flags);
 	psz += sprintf(psz, ", \"%ls\"", Driver->FriendlyName);

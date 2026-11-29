@@ -33,7 +33,7 @@
 /************************************************************/
 
 VOID 
-ProcCloseTask(DWORD TaskId)
+ProcFreeTask(DWORD TaskId)
 {
 	ZeroMemory(&__Nodes[TaskId], sizeof(WIN_VNODE_LIST));
 	ZeroMemory(&__Strings[TaskId], sizeof(WIN_PSTRING));
@@ -55,7 +55,7 @@ ProcCreateTask(DWORD Offset)
 			GetSystemTimeAsFileTime(&pwTask->Started);
 			return(pwTask);
 		}else if (pwTask->Flags & WIN_PS_NOZOMBIE){
-			ProcCloseTask(Offset);
+			ProcFreeTask(Offset);
 		}
 		Offset++;
 		pwTask++;

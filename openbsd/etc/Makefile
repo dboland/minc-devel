@@ -6,7 +6,8 @@ SOURCES= man.conf motd gettytab login.conf sysctl.conf ftpchroot ftpusers \
 	syslog.conf
 ETCSRC= ${SRCDIR}/etc
 ETCDEST= ${DESTDIR}/etc
-FILES= ${ETCDEST}/profile ${ETCDEST}/ttys
+DISTRIB= ${ETCDEST}/profile.dist ${ETCDEST}/ttys.dist ${ETCDEST}/mailcap.dist \
+	${ETCDEST}/fstab.dist
 
 all: ${ETCSRC} ${SOURCES}
 
@@ -27,13 +28,7 @@ ${ETCDEST}: ${SOURCES} MAKEDEV
 	@${MKDIR} -p ${ETCDEST}
 	${INSTALL} $^ ${ETCDEST}/
 
-# install first-time only
+${ETCDEST}/%.dist: %.dist
+	${INSTALL} $< $@
 
-${ETCDEST}/profile:
-	${INSTALL} profile ${ETCDEST}/
-
-${ETCDEST}/ttys:
-	${INSTALL} ttys ${ETCDEST}/
-
-install: ${ETCDEST} ${FILES} ${DISTFILES}
-	${INSTALL} *.dist ${ETCDEST}/
+install: ${ETCDEST} ${DISTRIB}

@@ -66,7 +66,7 @@ root_statvfs(WIN_MOUNT *Mount, WIN_STATVFS *Result)
 	if (GetDiskFreeSpace(NULL, &Result->SectorsPerCluster, 
 		&Result->BytesPerSector, &Result->FreeClusters, &Result->ClustersTotal)){
 		dwClustersTotal = Result->FreeClusters;
-		dwFreeClusters = dwClustersTotal - 0x8000;
+		dwFreeClusters = dwClustersTotal - 0x10000;
 		Result->ClustersTotal = dwClustersTotal;
 		Result->FreeClusters = dwFreeClusters;
 		win_wcscpy(Result->Path, Mount->Path);

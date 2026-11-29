@@ -28,7 +28,9 @@
  *
  */
 
+#define _KERNEL
 #include <sys/param.h>
+#undef _KERNEL
 
 /* sys/fcntl.c */
 
@@ -42,8 +44,6 @@
 #define AT_LOCKLEAF		0x0080
 
 /* machine/param.h */
-
-#define MSGBUFSIZE		(4 * PAGE_SIZE)
 
 /* sys/signal.c */
 

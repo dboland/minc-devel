@@ -61,7 +61,7 @@ Section "Kernel" SecKernel
 	# Component can not be disabled
 	SectionIn RO
 
-	File 'test61.tgz'
+;	File 'test61.tgz'
 
 	# Make sure tar.exe does not see /dev/tty
 	Delete .\dev\*.*
@@ -71,6 +71,7 @@ Section "Kernel" SecKernel
 
 SectionEnd
 Section "Test" SecTest
+	File test.sh
 	DetailPrint "Installing Test section..."
 SectionEnd
 Section
@@ -82,9 +83,9 @@ SectionEnd
 Function .onInit
 	ReadEnvStr $USERNAME USERNAME
 	StrCpy $0 0
-	IfFileExists $INSTDIR\usr\lib\libc.so +2 0
-	StrCpy $0 ${SF_SELECTED}
-	SectionSetFlags ${SecTest} $0
+	IfFileExists $INSTDIR\usr\lib\libc.so 0 +2
+;	StrCpy $0 ${SF_SELECTED}
+	SectionSetFlags ${SecTest} "0"
 FunctionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
