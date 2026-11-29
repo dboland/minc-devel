@@ -18,9 +18,10 @@ admins_only()
 }
 install_conf()
 {
-	for file in `ls /$1/*.dist | sed 's/\.dist//g'`; do
+	for file in $1; do
 		if ! [ -f $file ]; then
-			cp -p "$file.dist" "$file"
+			cp "$file.dist" "$file"
+			admins_only "$file"
 		fi
 	done
 }
@@ -40,8 +41,7 @@ echo done.
 
 echo -n "Creating /dev file system... "
 sh /etc/MAKEDEV
-install_conf "etc"
-admins_only "/etc/fstab"
+install_conf "/etc/mailcap /etc/profile /etc/ttys /etc/fstab"
 echo done.
 
 echo -n "Configuring network... "

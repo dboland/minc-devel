@@ -41,3 +41,23 @@ con_F_OSFHANDLE(WIN_TTY *Terminal, DWORD Index)
 		return(Terminal->Output);
 	}
 }
+BOOL 
+con_F_DUPFD(WIN_VNODE *Node, HANDLE Process, DWORD Options, WIN_VNODE *Result)
+{
+	BOOL bResult = FALSE;
+	HANDLE hResult = NULL;
+	BOOL bInherit = (Node->Flags & HANDLE_FLAG_INHERIT);
+
+	/* In WinXP, DuplicateHandle() fails with ERROR_INVALID_PARAMETER because 
+	 * the SCREEN and INPUT handles are from devices.
+	 */
+	if (Options & DUPLICATE_CLOSE_SOURCE){
+		bResult = TRUE;
+	}else if (!DuplicateHandle(GetCurrentProcess(), Node->Handle, Process, &hResult, 0, bInherit, Options)){
+		WIN_ERR("con_F_DUPFD(%d): %s\n", Node->Handle, win_strerror(GetLastError()));
+	}else{
+		Result->Handle = hResult;
+		bResult = TRUE;
+	}
+	return(bResult);
+}
