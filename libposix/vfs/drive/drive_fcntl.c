@@ -38,17 +38,17 @@ drive_F_NAMEI(WIN_NAMEIDATA *Path, DWORD Flags)
 	BOOL bResult = FALSE;
 	WCHAR szDrive[MAX_NAME];
 	LPWSTR pszDrive = win_drivename(szDrive, Path->Base);
-	DWORD dwAttribs = GetFileAttributesW(szDrive);
 
-	if (dwAttribs != -1){
+	Path->Attribs = GetFileAttributesW(szDrive);
+	if (Path->Attribs != -1){
 		Path->MountId = MOUNTID(Path->Base[0]);
 		if (!(Flags & WIN_NOCROSSMOUNT)){	/* vfs_unmount() */
 			Path->R = win_wcpcpy(Path->Resolved, pszDrive);
 			Path->Base = Path->Resolved;
 		}
 		bResult = TRUE;
-	}else{
-		WIN_ERR("GetFileAttributes(%ls): %s\n", szDrive, win_strerror(ERROR_MAX_THRDS_REACHED));
+//	}else{
+//		WIN_ERR("GetFileAttributes(%ls): %s\n", szDrive, win_strerror(ERROR_MAX_THRDS_REACHED));
 	}
 	return(bResult);
 }
