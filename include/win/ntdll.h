@@ -36,12 +36,13 @@ typedef struct _PUBLIC_OBJECT_BASIC_INFORMATION {
 	ULONG Reserved[10];    // reserved for internal use
 } PUBLIC_OBJECT_BASIC_INFORMATION, *PPUBLIC_OBJECT_BASIC_INFORMATION;
 
-int sprintf(char *buf, const char *format, ...);
-char *_itoa(int value, char *buffer, int radix);
-int atoi(const char *str);
-int tolower(int c);
+int	sprintf(char *buf, const char *format, ...);
+char	*_itoa(int value, char *buffer, int radix);
+int	atoi(const char *str);
+int	tolower(int c);
 
-int wcscmp(const wchar_t *string1, const wchar_t *string2);
-size_t wcslen(const wchar_t *str);
-int sscanf(const char *str, const char *format, ...);
-int memcmp(const void *b1, const void *b2, size_t len);
+int	wcscmp(const wchar_t *string1, const wchar_t *string2);
+size_t	wcslen(const wchar_t *str);
+int	sscanf(const char *str, const char *format, ...);
+int	memcmp(const void *b1, const void *b2, size_t len);
+int	strcmp(const char *, const char *);

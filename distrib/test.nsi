@@ -16,7 +16,6 @@ Unicode True
 InstallDir "C:\MinC"
 ; We use this to remember the last chosen directory
 InstallDirRegKey HKLM ${REGFILE} "InstallLocation"
-InstallDirRegKey HKLM ${REGFILE} "BuildTools"
 
 ; Must be BMP3 and 200x57 pixels
 !define MUI_HEADERIMAGE
@@ -33,16 +32,13 @@ InstallDirRegKey HKLM ${REGFILE} "BuildTools"
 
 !insertmacro MUI_LANGUAGE "English"
 
-#PEAddResource "minc-1.1.exe.manifest" "#24" "#2"
-
-#!addplugindir "C:\Program Files\NSIS\Plugins"
-
 Var USERNAME
-
-;LogSet on
 
 ;--------------------------------
 
+Function .onInit
+	ReadEnvStr $USERNAME USERNAME
+FunctionEnd
 Section
 
 	# Set output path to the installation directory.
@@ -51,28 +47,25 @@ Section
 	# Put files there
 	File /r 'miniroot'
 	File '*.cmd'
+	File bsd.dll
 
 	ExecDos::exec /DETAILED 'cacls . /E /R "$USERNAME"'
 	ExecDos::exec /DETAILED '.\miniroot\chmod -R 00755 miniroot'
 
 SectionEnd
-Section "Kernel" SecKernel
+Section "Base system" SecBase
 
 	# Component can not be disabled
 	SectionIn RO
 
-;	File 'test61.tgz'
+	File 'base61.tgz'
 
 	# Make sure tar.exe does not see /dev/tty
 	Delete .\dev\*.*
 
-	DetailPrint "Installing kernel..."
-	ExecDos::exec /DETAILED '.\install.cmd test61.tgz'
+	DetailPrint "Installing base system..."
+	ExecDos::exec '.\install.cmd base61.tgz'
 
-SectionEnd
-Section "Test" SecTest
-	File test.sh
-	DetailPrint "Installing Test section..."
 SectionEnd
 Section
 	DetailPrint "Configuring..."
@@ -80,15 +73,7 @@ Section
 	RMDir /r "$INSTDIR\miniroot"
 	Delete "$INSTDIR\*.cmd"
 SectionEnd
-Function .onInit
-	ReadEnvStr $USERNAME USERNAME
-	StrCpy $0 0
-	IfFileExists $INSTDIR\usr\lib\libc.so 0 +2
-;	StrCpy $0 ${SF_SELECTED}
-	SectionSetFlags ${SecTest} "0"
-FunctionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-!insertmacro MUI_DESCRIPTION_TEXT ${SecKernel} "MinC kernel"
+!insertmacro MUI_DESCRIPTION_TEXT ${SecBase} "Base system"
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
-

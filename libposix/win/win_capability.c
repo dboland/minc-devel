@@ -299,8 +299,10 @@ win_cap_set_mode(ACCESS_MASK Group, ACCESS_MASK Other, ACL *Result)
 	BOOL bResult = FALSE;
 
 	Result->AclRevision = ACL_REVISION;
+	Result->Sbz1 = 0;
 	Result->AclSize = sizeof(ACL);
 	Result->AceCount = 0;
+	Result->Sbz2 = 0;
 	Result->AclSize += ACL_ACESIZE + GetLengthSid(&SidAdmins);
 	AddAccessAllowedAce(Result, ACL_REVISION, GENERIC_ALL, &SidAdmins);
 	Result->AclSize += ACL_ACESIZE + GetLengthSid(&SidUsers);

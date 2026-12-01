@@ -2,31 +2,32 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <libgen.h>
-#include <errno.h>
+#include <wchar.h>
 
 #include "win/windows.h"
 #include "win/winsock2.h"
 #include "win/iphlpapi.h"
 #include "win/aclapi.h"
+#include "win/ntdll.h"
 #include "win_posix.h"
 #include "vfs_posix.h"
 #include "ws2_posix.h"
+#include "msvc_posix.h"
 #include "bsd_posix.h"
-#include "arch_posix.h"
 
 #include "../libtrace/libtrace.h"
+
+#define WIN_ERR	msvc_printf
 
 int _verbose;
 
 /************************************************************/
 
 void 
-usage(void)
+usage(const char *prog)
 {
 	printf("\nPerform trace on various Windows objects.\n\n");
-	printf("Usage: %s [options]\n", __progname);
+	printf("Usage: %s [options]\n", prog);
 	printf("\nOptions\n");
 	printf(" -C ACCOUNT\t\t%s\n", "print capabilities of ACCOUNT");
 	printf(" -I\t\t\t%s\n", "print processor Information");
@@ -58,7 +59,7 @@ wtrace_vfsent(WIN_FS_TYPE Type)
 	char buf[PATH_MAX] = "";
 
 	if (!vfs_setconf(&fsEnum, 0)){
-		fprintf(stderr, "vfs_setfsstat(): %s\n", strerror(errno));
+		WIN_ERR("vfs_setfsstat(): %s\n", win_strerror(GetLastError()));
 	}else while (vfs_getconf(&fsEnum, 0)){
 		if (fsEnum.FSType == Type){
 			if (_verbose){
@@ -78,12 +79,12 @@ wtrace_vol(FILE *stream)
 	char buf[PATH_MAX];
 
 	if (!vfs_setconf(&cfData, 0)){
-		fprintf(stderr, "vfs_setfsstat(): %s\n", strerror(errno));
+		WIN_ERR("vfs_setfsstat(): %s\n", win_strerror(GetLastError()));
 	}else while (vfs_getconf(&cfData, 0)){
 		if (cfData.FSType == FS_TYPE_VOLUME){
 			printf("%ls: %ls\n", cfData.DosPath, cfData.NtPath);
 			if (!vol_lookup(cfData.DosPath, szMessage)){
-				printf("   %s\n", win_strerror(errno_win()));
+				printf("   %s\n", win_strerror(GetLastError()));
 			}else{
 				printf("   %s\n", szMessage);
 			}
@@ -98,7 +99,7 @@ wtrace_ifent(WIN_FS_TYPE Type)
 	WIN_IFDRIVER ifDriver;
 
 	if (!ws2_setconf(&ifData, WS_AF_UNSPEC)){
-		fprintf(stderr, "ws2_setconf(): %s\n", strerror(errno));
+		WIN_ERR("ws2_setconf(): %s\n", win_strerror(GetLastError()));
 	}else while (ws2_getconf(&ifData, &ifDriver)){
 		printf("%ls: Index(%d) Type(%d): %ls\n", 
 			ifDriver.AdapterName, ifDriver.IfIndex, ifDriver.IfType, ifDriver.FriendlyName);
@@ -106,10 +107,10 @@ wtrace_ifent(WIN_FS_TYPE Type)
 	ws2_endconf(&ifData);
 }
 void 
-wtrace_table(char *table)
+wtrace_table(char *prog, char *table)
 {
 	if (!table){
-		usage();
+		usage(prog);
 
 	}else if (!strcmp(table, "pdo")){
 		wtrace_vfsent(FS_TYPE_PDO);
@@ -162,7 +163,7 @@ main(int argc, char* argv[])
 		}
 	}
 	if (!opt){
-		usage();
+		usage(prog);
 
 	}else switch(opt[1]){
 		case 'd':
@@ -176,9 +177,6 @@ main(int argc, char* argv[])
 			break;
 		case 'F':
 			win_ktrace(STRUCT_ACL_FILE_GUI, 0x1000, path_win(&wPath, token, O_NOFOLLOW)->Resolved);
-			break;
-		case 'o':
-			win_ktrace(STRUCT_ACL_OBJECT, 0x1000, token);
 			break;
 		case 'p':
 			win_ktrace(STRUCT_ACL_PROCESS, 0x0800, token);
@@ -202,7 +200,7 @@ main(int argc, char* argv[])
 			win_ktrace(STRUCT_MOUNT, 0x800, token);
 			break;
 		case 't':
-			wtrace_table(token);
+			wtrace_table(prog, token);
 			break;
 		default:
 			printf("%s: No such option.\n", opt);

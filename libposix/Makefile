@@ -43,9 +43,8 @@ arch/%.o: arch/${PROCESSOR_ARCHITECTURE}/%.S
 ${LIBPOSIX}: ${OBJECTS}
 	${LD} -shared -s ${LDFLAGS} -e _DllMainCRTStartup@12 --out-implib=${IMPLIB} \
 	-o $@ --image-base=${IMGBASE_LIBPOSIX} ${OBJECTS} \
-	-L${MINGW}/lib -L${GCCDIR} -L${TRACEDIR} -ladvapi32 -lshell32 -luser32 \
-	-lntdll -lmsvcrt -lkernel32 -lnetapi32 -lws2_32 -liphlpapi -lrpcrt4 \
-	-lgcc -ltrace
+	-L${MINGW}/lib -L${GCCDIR} -L${TRACEDIR} -ltrace -ladvapi32 -lshell32 -luser32 \
+	-lntdll -lmsvcrt -lkernel32 -lnetapi32 -lws2_32 -liphlpapi -lrpcrt4 -lgcc
 
 ${XLIBDIR}:
 	/bin/mkdir -p ${XLIBDIR}

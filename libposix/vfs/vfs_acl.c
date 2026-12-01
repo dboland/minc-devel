@@ -357,7 +357,7 @@ vfs_acl_stat(PSECURITY_DESCRIPTOR Source, WIN_VATTR *Result)
 	}
 	if (!GetSecurityDescriptorDacl(Source, &bPresent, &pAcl, &bDefaulted)){
 		WIN_ERR("GetSecurityDescriptorDacl(): %s\n", win_strerror(GetLastError()));
-	}else if (bPresent && pAcl){
+	}else if (bPresent && pAcl && pAcl->AceCount > 1){
 		wIndex = pAcl->AceCount;
 	}else{		/* VFAT */
 		Result->Mode.User = WIN_S_IRWX;

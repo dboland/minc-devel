@@ -35,7 +35,7 @@ BOOL AclLookup(LPCSTR Name, SID8 *Sid, DWORD *Size);
 
 /* win_string.c */
 
-LPSTR win_strerror(HRESULT Error);
+LPSTR win_strerror(DWORD Error);
 LPSTR nt_strerror(NTSTATUS Status);
 LPSTR win_strcpy(LPSTR Destination, LPCSTR Source);
 LPSTR win_stpcpy(LPSTR Destination, LPCSTR Source);
@@ -47,7 +47,7 @@ LPSTR win_strcat(LPSTR Destination, LPCSTR Source);
 VOID win_bzero(LPVOID Buffer, DWORD Size);
 LPSTR win_strlcase(LPSTR String);
 DWORD win_strtime(SYSTEMTIME *Time, LPSTR Buffer, DWORD Size);
-LPSTR win_strsid(PSID Sid);
+LPSTR win_strsid(SID8 *Sid);
 LPSTR win_strobj(HANDLE Objects[], DWORD Count);
 BOOL win_isu8cont(UCHAR C);
 

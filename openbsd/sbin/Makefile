@@ -41,8 +41,8 @@ mknod: ${SBINSRC}/mknod/mknod.c
 mkent: mkent.c
 	${XGCC} -s ${CFLAGS} -o $@ $< ${MINGW}/lib/libiphlpapi.a
 
-wtrace: libwtrace.o wtrace.c
-	${XGCC} -s ${CFLAGS} -o $@ -L${TRACEDIR} $^ -ltrace \
+wtrace: libwtrace.o wtrace.o
+	${XGCC} -s -static ${CFLAGS} -o $@ -L${TRACEDIR} $^ -ltrace \
 	${MINGW}/lib/libkernel32.a ${MINGW}/lib/libuser32.a ${MINGW}/lib/libadvapi32.a
 
 xterm: xterm.c

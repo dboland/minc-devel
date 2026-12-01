@@ -35,24 +35,19 @@
 BOOL 
 pipe_lookup(HANDLE Handle, WIN_VNODE *Result)
 {
-	BOOL bResult = FALSE;
 	DWORD dwFlags = 0;
 
 	Result->Handle = Handle;
 	Result->FSType = FS_TYPE_PIPE;
 	Result->Event = __PipeEvent;
 	Result->DeviceType = DEV_CLASS_CPU;
-	if (GetNamedPipeInfo(Handle, &dwFlags, NULL, NULL, NULL)){
-		if (dwFlags & PIPE_TYPE_MESSAGE){
-			Result->FileType = WIN_VSOCK;
-		}else{
-			Result->FileType = WIN_VFIFO;
-		}
-		Result->Flags = win_F_GETFD(Handle);
-		Result->Access = win_F_GETFL(Handle);
-		bResult = TRUE;
-	}else{
+	Result->FileType = WIN_VFIFO;
+	if (!GetNamedPipeInfo(Handle, &dwFlags, NULL, NULL, NULL)){
 		WIN_ERR("GetNamedPipeInfo(%d): %s\n", Handle, win_strerror(GetLastError()));
+	}else if (dwFlags & PIPE_TYPE_MESSAGE){
+		Result->FileType = WIN_VSOCK;
 	}
-	return(bResult);
+	Result->Flags = win_F_GETFD(Handle);
+	Result->Access = win_F_GETFL(Handle);
+	return(TRUE);
 }

@@ -106,7 +106,7 @@ win_getdcnam(LPWSTR Result)
 	if (naStatus == NERR_Success){
 		return(Result);
 	}else if (naStatus != NERR_DCNotFound){
-		WIN_ERR("NetGetDCName(): %s\n", win_strerror(naStatus));
+		WIN_ERR("NetGetDCName(): %s\n", nt_strerror(naStatus));
 	}
 	return(NULL);
 }

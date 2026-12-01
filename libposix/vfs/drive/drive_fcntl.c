@@ -38,13 +38,14 @@ drive_F_NAMEI(WIN_NAMEIDATA *Path, DWORD Flags)
 	BOOL bResult = FALSE;
 	WCHAR szDrive[MAX_NAME];
 	LPWSTR pszDrive = win_drivename(szDrive, Path->Base);
+	DWORD dwAttribs = GetFileAttributesW(szDrive);
 
-	Path->Attribs = GetFileAttributesW(szDrive);
-	if (Path->Attribs != -1){
+	if (dwAttribs != -1){
 		Path->MountId = MOUNTID(Path->Base[0]);
 		if (!(Flags & WIN_NOCROSSMOUNT)){	/* vfs_unmount() */
 			Path->R = win_wcpcpy(Path->Resolved, pszDrive);
 			Path->Base = Path->Resolved;
+			Path->Attribs = dwAttribs;
 		}
 		bResult = TRUE;
 //	}else{

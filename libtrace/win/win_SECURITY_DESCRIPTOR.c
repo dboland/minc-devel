@@ -31,7 +31,7 @@
 #include "../config.h"
 
 DWORD 
-win_SECURITY_DESCRIPTOR(PSECURITY_DESCRIPTOR Security, DWORD Type, LPSTR Buffer)
+win_SECURITY_DESCRIPTOR(LPSTR Buffer, PSECURITY_DESCRIPTOR Security, DWORD Type)
 {
 	LPSTR psz = Buffer;
 	BOOL bPresent, bDefaulted;

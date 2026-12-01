@@ -5,7 +5,7 @@
 #include <accctrl.h>	/* SE_OBJECT_TYPE */
 
 #include <ddk/ntapi.h>
-#include <ddk/ntifs.h>	// Object types
+#include <ddk/ntifs.h>	/* Object types */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,8 +16,8 @@
 
 #include "../libtrace/libtrace.h"
 
-LPSTR win_strsid(PSID Sid);
-LPSTR win_strerror(HRESULT Error);
+//LPSTR win_strsid(PSID Sid);
+//LPSTR win_strerror(HRESULT Error);
 
 #define WIN_ERR		printf
 
@@ -132,7 +132,7 @@ wtrace_ACL_PROCESS(LPSTR Buffer)
 	if (!GetUserObjectSecurity(hProcess, &dwType, psd, dwSize, &dwSize)){
 		WIN_ERR("GetUserObjectSecurity(%d): %s\n", hProcess, win_strerror(GetLastError()));
 	}else{
-		win_SECURITY_DESCRIPTOR(psd, OB_TYPE_PROCESS, Buffer);
+		win_SECURITY_DESCRIPTOR(Buffer, psd, OB_TYPE_PROCESS);
 	}
 	LocalFree(psd);
 }
@@ -149,7 +149,7 @@ wtrace_ACL_FILE(LPCWSTR FileName, LPSTR Buffer)
 		WIN_ERR("GetFullPathName(%ls): %s", FileName, win_strerror(GetLastError()));
 	}else{
 		printf("FileName: %ls\n", szPath);
-		win_SECURITY_DESCRIPTOR(psd, OB_TYPE_FILE, Buffer);
+		win_SECURITY_DESCRIPTOR(Buffer, psd, OB_TYPE_FILE);
 	}
 	LocalFree(psd);
 }
@@ -166,27 +166,7 @@ wtrace_ACL_FILE_GUI(LPWSTR FileName, LPSTR Buffer)
 		WIN_ERR("GetFullPathName(%ls): %s", FileName, win_strerror(GetLastError()));
 	}else{
 		printf("FileName: %ls\n", szPath);
-		win_SECURITY_DESCRIPTOR(psd, OB_TYPE_FILE, Buffer);
-	}
-	LocalFree(psd);
-}
-VOID 
-wtrace_ACL_OBJECT(LPCSTR Name, LPSTR Buffer)
-{
-	DWORD dwType = OWNER_SECURITY_INFORMATION + GROUP_SECURITY_INFORMATION + DACL_SECURITY_INFORMATION;
-	PSECURITY_DESCRIPTOR psd;
-	DWORD dwSize = 0;
-	BOOL bDefaulted;
-	BOOL bPresent;
-	PACL Acl;
-
-	GetFileSecurity(Name, dwType, NULL, dwSize, &dwSize);
-	psd = LocalAlloc(LMEM_FIXED, dwSize);
-	if (!GetFileSecurity(Name, dwType, psd, dwSize, &dwSize)){
-		WIN_ERR("GetFileSecurity(%s): %s\n", Name, win_strerror(GetLastError()));
-	}else{
-		printf("Resolved: %s\n", Name);
-		win_SECURITY_DESCRIPTOR(psd, OB_TYPE_PROCESS, Buffer);
+		win_SECURITY_DESCRIPTOR(Buffer, psd, OB_TYPE_FILE);
 	}
 	LocalFree(psd);
 }
@@ -276,9 +256,6 @@ win_ktrace(STRUCT_TYPE Type, LONG Size, PVOID Data)
 			break;
 		case STRUCT_ACL_STATION:
 			wtrace_ACL_STATION(pszBuffer);
-			break;
-		case STRUCT_ACL_OBJECT:
-			wtrace_ACL_OBJECT((LPCSTR)Data, pszBuffer);
 			break;
 		case STRUCT_ACL_FILE:
 			wtrace_ACL_FILE((LPCWSTR)Data, pszBuffer);

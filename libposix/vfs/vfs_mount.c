@@ -70,8 +70,6 @@ vfs_unmount(WIN_NAMEIDATA *Path)
 		return(FALSE);
 	}else if (Path->FileType != WIN_VDIR){
 		SetLastError(ERROR_DIRECTORY);
-	}else if (!(Path->Attribs & FILE_ATTRIBUTE_SYSTEM)){
-		bResult = TRUE;
 	}else if (!SetFileAttributesW(Path->Resolved, FILE_ATTRIBUTE_NORMAL)){
 		WIN_ERR("SetFileAttributes(%ls): %s\n", Path->Resolved, win_strerror(GetLastError()));
 	}else{

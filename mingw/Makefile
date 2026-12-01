@@ -30,11 +30,11 @@ ${LIBXDIR}:
 	@/bin/mkdir -p $@
 	/bin/cp -ru ${MINGW}/libexec/gcc $@/
 
-# GetIpStatisticsEx() is missing in vanilla MinGW (libiphlpapi.dll.a)
-
 install-cross:
 	@/bin/mkdir -p ${XLIBDIR}
 	/bin/cp -vu libmsvcrt.a ${XLIBDIR}/
+
+# GetIpStatisticsEx() is missing in vanilla MinGW (libiphlpapi.dll.a)
 
 install-local: ${MINGW} ${BINDIR} ${GCCBIN} ${LIBXDIR} install-cross
 	@/bin/mkdir -p ${LIBDIR}

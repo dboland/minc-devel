@@ -121,8 +121,8 @@ proc_init(WIN_SIGPROC SignalProc)
 		vfs_lookup(GetStdHandle(STD_OUTPUT_HANDLE), &__Nodes[pwTask->TaskId][1]);
 		vfs_lookup(GetStdHandle(STD_ERROR_HANDLE), &__Nodes[pwTask->TaskId][2]);
 		win_getcwd(__Strings[pwTask->TaskId].Path);
-		win_geteuid(&pwTask->UserSid);
-		win_getegid(&pwTask->GroupSid);
+		win_getuid(&pwTask->UserSid);
+		win_getgid(&pwTask->GroupSid);
 		ProcInitLimits(pwTask->Limit);
 	}
 	if (proc_setugid(pwTask)){

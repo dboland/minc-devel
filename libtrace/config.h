@@ -51,10 +51,6 @@
 
 extern WIN_PSTRING	*__Strings;
 
-LPSTR win_strsid(PSID Sid);
-LPSTR win_strerror(HRESULT Error);
-LPSTR nt_strerror(NTSTATUS Status);
-
 LPSTR WinFlagName(LPSTR Buffer, DWORD Flag, LPCSTR Name, DWORD Mask, DWORD *Remain);
 LPSTR WinAceFlags(LPSTR Buffer, LPCSTR Label, BYTE Flags);
 LPSTR WinFileAccess(LPSTR Buffer, ACCESS_MASK Access, DWORD Type);
