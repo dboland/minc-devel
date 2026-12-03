@@ -1,6 +1,6 @@
 @ECHO OFF
 
-ECHO Running pre-install commands.
+ECHO Running pre-install commands...
 IF EXIST .\dev GOTO device
 GOTO done
 

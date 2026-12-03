@@ -28,8 +28,6 @@
  *
  */
 
-#include <ddk/ntapi.h>
-
 typedef struct _PUBLIC_OBJECT_BASIC_INFORMATION {
 	ULONG Attributes;
 	ACCESS_MASK GrantedAccess;

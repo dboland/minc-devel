@@ -292,7 +292,7 @@ win_cap_set_mode(ACCESS_MASK Group, ACCESS_MASK Other, ACL *Result)
 	Result->AclSize += ACL_ACESIZE + GetLengthSid(&SidUsers);
 	AddAccessAllowedAce(Result, ACL_REVISION, Group, &SidUsers);
 	Result->AclSize += ACL_ACESIZE + GetLengthSid(&SidAuthenticated);
-	if (!AddAccessAllowedAce(Result, ACL_REVISION, Other, &SidAuthenticated)){
+	if (!AddAccessAllowedAce(Result, ACL_REVISION, Other, &SidEveryone)){
 		WIN_ERR("AddAccessAllowedAce(): %s\n", win_strerror(GetLastError()));
 	}else{
 		bResult = TRUE;

@@ -38,6 +38,7 @@
 #define NTOSAPI
 
 #include <windows.h>
+#include <ddk/ntapi.h>
 
 #include "win/ntdll.h"
 #include "msvc_posix.h"

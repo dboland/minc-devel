@@ -29,7 +29,7 @@ if ! /bin/make install; then
 	exit 1
 fi
 
-PATH=${DESTDIR}/sbin
+#PATH=${DESTDIR}/sbin
 
 cd ${DESTDIR}
 

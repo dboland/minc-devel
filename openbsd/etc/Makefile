@@ -28,7 +28,9 @@ ${ETCDEST}: ${SOURCES} MAKEDEV
 	@${MKDIR} -p ${ETCDEST}
 	${INSTALL} $^ ${ETCDEST}/
 
+# install one-time only
+
 ${ETCDEST}/%.dist: %.dist
-	${INSTALL} $< $@
+	@/bin/cp -uv $< $@
 
 install: ${ETCDEST} ${DISTRIB}
