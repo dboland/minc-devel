@@ -38,6 +38,11 @@ InstallDirRegKey HKLM ${REGFILE} "InstallLocation"
 
 Var USERNAME
 
+!macro ExecToLog COMMAND
+	nsExec::ExecToLog '${COMMAND}'
+	Pop $0
+!macroend
+
 ;--------------------------------
 
 Function .onInit
@@ -51,10 +56,12 @@ Section
 	# Put files there
 	File /r 'miniroot'
 	File 'bsd.dll'
+	File '*.cmd'
 
-	ExecDos::exec /DETAILED 'cacls $INSTDIR /E /R "$USERNAME"'
-	ExecDos::exec /DETAILED '.\miniroot\chmod -R 00755 miniroot'
-	ExecDos::exec /DETAILED '.\miniroot\chmod 00555 bsd.dll'
+	!insertmacro ExecToLog '.\preinstall.cmd'
+	!insertmacro ExecToLog 'cacls $INSTDIR /E /R "$USERNAME"'
+	!insertmacro ExecToLog '.\miniroot\chmod -R 00755 miniroot'
+	!insertmacro ExecToLog '.\miniroot\chmod 00555 bsd.dll'
 
 SectionEnd
 Section "Uninstall"
@@ -65,25 +72,25 @@ Section "Uninstall"
 	File 'uninstall.cmd'
 
 	# Unmount MinC root
-	ExecDos::exec /DETAILED 'attrib -s -h .'
+	!insertmacro ExecToLog 'attrib -s -h .'
 
 	# Omit home folder
 	DetailPrint "Removing /usr..."
-	ExecDos::exec /DETAILED '.\uninstall.cmd usr'
+	!insertmacro ExecToLog '.\uninstall.cmd usr'
 	DetailPrint "Removing /var..."
-	ExecDos::exec /DETAILED '.\uninstall.cmd var'
+	!insertmacro ExecToLog '.\uninstall.cmd var'
 	DetailPrint "Removing /bin..."
-	ExecDos::exec /DETAILED '.\uninstall.cmd bin'
+	!insertmacro ExecToLog '.\uninstall.cmd bin'
 	DetailPrint "Removing /etc..."
-	ExecDos::exec /DETAILED '.\uninstall.cmd etc'
+	!insertmacro ExecToLog '.\uninstall.cmd etc'
 	DetailPrint "Removing /dev..."
-	ExecDos::exec /DETAILED '.\uninstall.cmd dev'
+	!insertmacro ExecToLog '.\uninstall.cmd dev'
 	DetailPrint "Removing /root..."
-	ExecDos::exec /DETAILED '.\uninstall.cmd root'
+	!insertmacro ExecToLog '.\uninstall.cmd root'
 	DetailPrint "Removing /tmp..."
-	ExecDos::exec /DETAILED '.\uninstall.cmd tmp'
+	!insertmacro ExecToLog '.\uninstall.cmd tmp'
 	DetailPrint "Removing /mnt..."
-	ExecDos::exec /DETAILED '.\uninstall.cmd mnt'
+	!insertmacro ExecToLog '.\uninstall.cmd mnt'
 
 	# Remove files and uninstaller
 	RMDir /r "$INSTDIR"
@@ -104,10 +111,7 @@ Section "Base system" SecBase
 	SectionIn RO
 
 	File 'base61.tgz'
-	File '*.cmd'
 
-	# Make sure tar.exe does not see /dev/tty
-	Delete .\dev\*.*
 	# Legacy
 	Delete .\sbin\minc.exe
 	Delete .\sbin\bsd.exe
@@ -127,7 +131,7 @@ Section "Base system" SecBase
 	WriteRegDWORD HKLM ${REGFILE} "NoModify" 1
 	WriteRegDWORD HKLM ${REGFILE} "NoRepair" 1
 
-	ExecDos::exec /DETAILED '.\install.cmd base61.tgz'
+	!insertmacro ExecToLog '.\install.cmd base61.tgz'
 
 	WriteUninstaller "$INSTDIR\sbin\uninstall.exe"
 	WriteRegStr HKLM ${REGFILE} "UninstallString" "$INSTDIR\sbin\uninstall.exe"
@@ -136,84 +140,77 @@ SectionEnd
 Section "Base libraries" SecComp
 	File 'comp61.tgz'
 	DetailPrint "Installing base libraries..."
-	ExecDos::exec /DETAILED '.\install.cmd comp61.tgz'
+	!insertmacro ExecToLog '.\install.cmd comp61.tgz'
 SectionEnd
 Section "Nano editor" SecNano
 	File 'nano64.tgz'
 	DetailPrint "Installing nano 6.4..."
-	ExecDos::exec /DETAILED '.\install.cmd nano64.tgz'
+	!insertmacro ExecToLog '.\install.cmd nano64.tgz'
 SectionEnd
 Section "Lynx web browser" SecLynx
 	File 'lynx28.tgz'
 	DetailPrint "Installing lynx 2.8..."
-	ExecDos::exec /DETAILED '.\install.cmd lynx28.tgz'
+	!insertmacro ExecToLog '.\install.cmd lynx28.tgz'
 SectionEnd
 Section "wget downloader" SecWGet
 	File 'wget118.tgz'
 	DetailPrint "Installing wget 1.18..."
-	ExecDos::exec /DETAILED '.\install.cmd wget118.tgz'
+	!insertmacro ExecToLog '.\install.cmd wget118.tgz'
 SectionEnd
 Section "Unzip .zip files" SecUnzip
 	File 'unzip552.tgz'
 	DetailPrint "Installing unzip 5.52..."
-	ExecDos::exec /DETAILED '.\install.cmd unzip552.tgz'
+	!insertmacro ExecToLog '.\install.cmd unzip552.tgz'
 SectionEnd
 Section "Unzip .bzip2 files" SecBZip2
 	File 'bzip210.tgz'
 	DetailPrint "Installing bzip2 1.0.6..."
-	ExecDos::exec /DETAILED '.\install.cmd bzip210.tgz'
+	!insertmacro ExecToLog '.\install.cmd bzip210.tgz'
 SectionEnd
 Section "BitchX IRC client" SecBitchX
 	File 'bitchx12.tgz'
 	DetailPrint "Installing BitchX 1.2.2..."
-	ExecDos::exec /DETAILED '.\install.cmd bitchx12.tgz'
+	!insertmacro ExecToLog '.\install.cmd bitchx12.tgz'
 SectionEnd
 Section "EMail mailer" SecEMail
 	File 'email32.tgz'
 	DetailPrint "Installing email 3.2.3..."
-	ExecDos::exec /DETAILED '.\install.cmd email32.tgz'
+	!insertmacro ExecToLog '.\install.cmd email32.tgz'
 SectionEnd
 Section "HEX Editor" SecHexEdit
 	File 'hexedit12.tgz'
 	DetailPrint "Installing hexedit 1.2.13..."
-	ExecDos::exec /DETAILED '.\install.cmd hexedit12.tgz'
+	!insertmacro ExecToLog '.\install.cmd hexedit12.tgz'
 SectionEnd
 Section "Unzip .xz files" SecXZ
 	File 'xz52.tgz'
 	DetailPrint "Installing xz 5.2.3..."
-	ExecDos::exec /DETAILED '.\install.cmd xz52.tgz'
+	!insertmacro ExecToLog '.\install.cmd xz52.tgz'
 SectionEnd
 Section "Mutt e-mail reader" SecMutt
 	File 'mutt20.tgz'
 	DetailPrint "Installing mutt 2.0.7..."
-	ExecDos::exec /DETAILED '.\install.cmd mutt20.tgz'
+	!insertmacro ExecToLog '.\install.cmd mutt20.tgz'
 SectionEnd
 Section "ImageMagick" SecMagick
 	File 'magick710.tgz'
 	DetailPrint "Installing ImageMagick 7.1.0-6..."
-	ExecDos::exec /DETAILED '.\install.cmd magick710.tgz'
+	!insertmacro ExecToLog '.\install.cmd magick710.tgz'
 SectionEnd
 Section "Bind tools" SecBind
 	File 'bind93.tgz'
 	DetailPrint "Installing Bind DNS tools 9.3.4..."
-	ExecDos::exec /DETAILED '.\install.cmd bind93.tgz'
+	!insertmacro ExecToLog '.\install.cmd bind93.tgz'
 SectionEnd
 Section "SASL authentication library" SecSasl
 	File 'sasl2128.tgz'
 	DetailPrint "Installing Sasl 2.1.28..."
-	ExecDos::exec /DETAILED '.\install.cmd sasl2128.tgz'
+	!insertmacro ExecToLog '.\install.cmd sasl2128.tgz'
 SectionEnd
 Section
 
-;	File 'vista.tgz'
-;	${If} ${AtMostWin2003}
-;		Delete 'vista.tgz'
-;	${Else}
-;		ExecDos::exec /DETAILED '.\install.cmd vista.tgz'
-;	${EndIf}
-
 	DetailPrint "Configuring..."
-	ExecDos::exec /DETAILED '.\postinstall.cmd monokai'
+	!insertmacro ExecToLog '.\postinstall.cmd monokai'
 	RMDir /r "$INSTDIR\miniroot"
 	Delete "$INSTDIR\*.cmd"
 
@@ -241,4 +238,3 @@ SectionEnd
 !insertmacro MUI_DESCRIPTION_TEXT ${SecSasl} "SASL authentication library"
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
-

@@ -146,9 +146,13 @@ void
 mk_passwd(FILE *stream)
 {
 	int mib[4] = {CTL_USER, USER_PWD, PWD_GETPWUID};
-	char buf[WIN_PATH_MAX];
 	size_t size = WIN_PATH_MAX;
+	char buf[size];
 
+//	mib[3] = EVERYONE_GID;				/* ReactOS */
+//	if (!sysctl(mib, 4, buf, &size, NULL, 0)){
+//		fprintf(stream, "%s\n", buf);
+//	}
 	mib[3] = ROOT_UID;
 	if (!sysctl(mib, 4, buf, &size, NULL, 0)){
 		fprintf(stream, "%s\n", buf);
@@ -157,10 +161,10 @@ mk_passwd(FILE *stream)
 	if (!sysctl(mib, 4, buf, &size, NULL, 0)){
 		fprintf(stream, "%s\n", buf);
 	}
-	mib[3] = WHEEL_GID;
-	if (!sysctl(mib, 4, buf, &size, NULL, 0)){
-		fprintf(stream, "%s\n", buf);
-	}
+//	mib[3] = WHEEL_GID;
+//	if (!sysctl(mib, 4, buf, &size, NULL, 0)){
+//		fprintf(stream, "%s\n", buf);
+//	}
 	mib[3] = DOMAIN_NT_SERVICE_RID_INSTALLER;	/* TrustedInstaller (Vista) */
 	if (!sysctl(mib, 4, buf, &size, NULL, 0)){
 		fprintf(stream, "%s\n", buf);

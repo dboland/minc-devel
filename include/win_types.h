@@ -28,14 +28,15 @@
  *
  */
 
-#include "arch_types.h"
-#include "shell_types.h"
-
 /* winerror.h */
 
 #define ERROR_BAD_FILE_TYPE		222L		/* Invalid file system */
 #define ERROR_ELEVATION_REQUIRED	740L		/* The requested operation requires elevation */
 #define ERROR_SQL_ACCESS_DENIED		15105L		/* Vista panic: no access to error strings (de-elevating) */
+
+/* ddk/ntstatus.h */
+
+#define RPC_NT_SERVER_UNAVAILABLE ((NTSTATUS)0xC0020017L)
 
 /* winbase.h */
 

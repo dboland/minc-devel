@@ -34,6 +34,11 @@ InstallDirRegKey HKLM ${REGFILE} "InstallLocation"
 
 Var USERNAME
 
+!macro ExecToLog COMMAND
+	nsExec::ExecToLog '${COMMAND}'
+	Pop $0
+!macroend
+
 ;--------------------------------
 
 Function .onInit
@@ -49,8 +54,9 @@ Section
 	File '*.cmd'
 	File bsd.dll
 
-	ExecDos::exec /DETAILED 'cacls . /E /R "$USERNAME"'
-	ExecDos::exec /DETAILED '.\miniroot\chmod -R 00755 miniroot'
+	!insertmacro ExecToLog '.\preinstall.cmd'
+	!insertmacro ExecToLog 'cacls . /E /R "$USERNAME"'
+	!insertmacro ExecToLog '.\miniroot\chmod -R 00755 miniroot'
 
 SectionEnd
 Section "Base system" SecBase
@@ -60,16 +66,13 @@ Section "Base system" SecBase
 
 	File 'base61.tgz'
 
-	# Make sure tar.exe does not see /dev/tty
-	Delete .\dev\*.*
-
 	DetailPrint "Installing base system..."
-	ExecDos::exec '.\install.cmd base61.tgz'
+	!insertmacro ExecToLog '.\install.cmd base61.tgz'
 
 SectionEnd
 Section
 	DetailPrint "Configuring..."
-	ExecDos::exec /DETAILED '.\postinstall.cmd osx'
+	!insertmacro ExecToLog '.\postinstall.cmd osx'
 	RMDir /r "$INSTDIR\miniroot"
 	Delete "$INSTDIR\*.cmd"
 SectionEnd

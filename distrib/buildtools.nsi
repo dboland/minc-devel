@@ -33,6 +33,11 @@ InstallDirRegKey HKLM ${REGFILE} "BuildTools"
 
 !insertmacro MUI_LANGUAGE English
 
+!macro ExecToLog COMMAND
+	nsExec::ExecToLog '${COMMAND}'
+	Pop $0
+!macroend
+
 ;--------------------------------
 
 Section
@@ -44,7 +49,7 @@ Section
 	File /r 'miniroot'
 	File '*.cmd'
 
-	ExecDos::exec /DETAILED '.\miniroot\chmod -R 00755 miniroot'
+	!insertmacro ExecToLog '.\miniroot\chmod -R 00755 miniroot'
 
         # Remember last chosen directory
         WriteRegStr HKLM ${REGFILE} "BuildTools" $INSTDIR
@@ -53,42 +58,42 @@ SectionEnd
 Section "Base libraries" SecBase
 	File 'comp61.tgz'
 	DetailPrint "Installing base libraries..."
-	ExecDos::exec /DETAILED '.\install.cmd comp61.tgz'
+	!insertmacro ExecToLog '.\install.cmd comp61.tgz'
 SectionEnd
 Section "Curl file transfer" SecCurl
         File 'curl772.tgz'
         DetailPrint "Installing curl 7.72..."
-        ExecDos::exec /DETAILED '.\install.cmd curl772.tgz'
+        !insertmacro ExecToLog '.\install.cmd curl772.tgz'
 SectionEnd
 Section "GNU Compiler Collection" SecGCC
 	File 'gcc481.tgz'
 	DetailPrint "Installing gcc 4.8.1..."
-	ExecDos::exec /DETAILED '.\install.cmd gcc481.tgz'
+	!insertmacro ExecToLog '.\install.cmd gcc481.tgz'
 SectionEnd
 Section "GNU Binary Utilities" SecBinUtils
 	File 'binutils228.tgz'
 	DetailPrint "Installing binutils 2.2.8..."
-	ExecDos::exec /DETAILED '.\install.cmd binutils228.tgz'
+	!insertmacro ExecToLog '.\install.cmd binutils228.tgz'
 SectionEnd
 Section "GNU make" SecMake
 	File 'gmake42.tgz'
 	DetailPrint "Installing gmake 4.2..."
-	ExecDos::exec /DETAILED '.\install.cmd gmake42.tgz'
+	!insertmacro ExecToLog '.\install.cmd gmake42.tgz'
 SectionEnd
 Section "Git version control" SecGit
 	File 'git231.tgz'
 	DetailPrint "Installing git 2.31.1..."
-	ExecDos::exec /DETAILED '.\install.cmd git231.tgz'
+	!insertmacro ExecToLog '.\install.cmd git231.tgz'
 SectionEnd
 Section "Vim editor" SecVim
 	File 'vim81.tgz'
 	DetailPrint "Installing vim 8.1..."
-	ExecDos::exec /DETAILED '.\install.cmd vim81.tgz'
+	!insertmacro ExecToLog '.\install.cmd vim81.tgz'
 SectionEnd
 Section "PNG image format library" SecPng
 	File 'libpng16.tgz'
 	DetailPrint "Installing PNG 1.6.37..."
-	ExecDos::exec /DETAILED '.\install.cmd libpng16.tgz'
+	!insertmacro ExecToLog '.\install.cmd libpng16.tgz'
 SectionEnd
 Section
 	DetailPrint "Cleaning up..."
@@ -112,4 +117,3 @@ FunctionEnd
 !insertmacro MUI_DESCRIPTION_TEXT ${SecVim} "Vi IMproved, a programmer's text editor"
 !insertmacro MUI_DESCRIPTION_TEXT ${SecPng} "libpng - Portable Network Graphics (PNG)"
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
-

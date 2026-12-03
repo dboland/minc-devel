@@ -50,6 +50,8 @@
 #include "vfs_types.h"
 #include "ws2_types.h"
 #include "char_types.h"
+#include "shell_types.h"
+#include "arch_types.h"
 
 #define WIN_ERR			msvc_printf
 #define OBJECT_NAME(name)	"Local\\MinC_" VERSION "_" name

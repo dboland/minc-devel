@@ -75,8 +75,9 @@ PwdLookup(WIN_PWENT *Entity, LPWSTR Controller)
 	ULONG ulSubAuth = Entity->UserSid.SubAuthority[0];
 	WCHAR szDomain[MAX_NAME];
 
-	if (bAuth != SECURITY_NT_AUTHORITY_RID){
-		return(FALSE);
+	if (bAuth != SECURITY_NT_AUTHORITY_RID){	/* 1 (Everyone) */
+		Entity->GroupSid = SidLocal;
+		Entity->Integrity = SECURITY_MANDATORY_LOW_RID;
 	}else switch (ulSubAuth){
 		case SECURITY_MACHINE_DOMAIN_RID:	/* 21 (Machine) */
 			bResult = PwdLookupNTAuth(Entity, Controller);
@@ -105,6 +106,8 @@ win_getdcnam(LPWSTR Result)
 	naStatus = NetGetDCName(NULL, NULL, (LPBYTE *)&Result);
 	if (naStatus == NERR_Success){
 		return(Result);
+	}else if (naStatus == RPC_NT_SERVER_UNAVAILABLE){	/* ReactOS */
+		return(NULL);
 	}else if (naStatus != NERR_DCNotFound){
 		WIN_ERR("NetGetDCName(): %s\n", nt_strerror(naStatus));
 	}

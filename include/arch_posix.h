@@ -28,6 +28,8 @@
  *
  */
 
+#include "arch_types.h"
+
 /* errno.c */
 
 UINT errno_win(VOID);

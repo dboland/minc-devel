@@ -236,7 +236,7 @@ vfs_acl_create(WIN_ACL_CONTROL *Control, WIN_MODE *Mode, BYTE AceFlags, PSECURIT
 	if (!(dwTypeMask & WIN_ACL_OTHER)){
 		aMaskNew = READ_CONTROL | SYNCHRONIZE;
 		aMaskNew |= FILE_READ_ATTRIBUTES | FILE_READ_EA | Mode->Other;
-		AclAddEntry(pAclNew, AceFlags, aMaskNew, &SidAuthenticated);
+		AclAddEntry(pAclNew, AceFlags, aMaskNew, &SidEveryone);
 	}
 	if (!SetSecurityDescriptorDacl(Result, bPresent, pAclNew, FALSE)){
 		WIN_ERR("SetSecurityDescriptorDacl(): %s\n", win_strerror(GetLastError()));

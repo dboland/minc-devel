@@ -318,6 +318,8 @@ vfs_link(WIN_NAMEIDATA *Path, WIN_NAMEIDATA *Target)
 		SetLastError(ERROR_FILE_EXISTS);
 	}else if (CreateHardLinkW(Target->Resolved, Path->Resolved, NULL)){
 		bResult = TRUE;
+	}else if (ERROR_INVALID_FUNCTION == GetLastError()){	/* ReactOS */
+		bResult = CopyFileW(Path->Resolved, Target->Resolved, TRUE);
 //	}else{
 //		WIN_ERR("CreateHardLink(%ls): %s\n", Target->Resolved, win_strerror(GetLastError()));
 	}

@@ -38,9 +38,6 @@
 #define NTOSAPI
 
 #include <windows.h>
-#include <ddk/ntapi.h>
-
-#include <time.h>
 
 #include "win/ntdll.h"
 #include "msvc_posix.h"
@@ -131,7 +128,6 @@ win_init(WIN_GLOBALS *Globals, HINSTANCE Instance)
 
 	AclInit(&Globals->SidMachine);
 	TimeInit(&Globals->Frequency);
-//	CapInit(&Globals->AuthId);
 
 	win_wcstombs(szRoot, Globals->Root, MAX_PATH);
 	psz = win_stpcpy(Globals->Path, "Path=");

@@ -46,6 +46,8 @@
 #include "vfs_posix.h"
 #include "ws2_posix.h"
 #include "bsd_posix.h"
+#include "shell_types.h"
+#include "arch_types.h"
 
 #include "../libtrace/libtrace.h"
 

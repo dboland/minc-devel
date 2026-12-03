@@ -23,6 +23,7 @@ ${BINSRC}/.patch:
 chmod: ${BINSRC}/chmod/chmod.c
 	${XGCC} ${CFLAGS} -o $@ $<
 
+# should be in SBINDIR
 chown: chmod.exe
 	/bin/cp -vu $< $@.exe
 
