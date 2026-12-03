@@ -158,11 +158,8 @@ vfs_pipe(WIN_VNODE Result[2])
 	BOOL bResult = FALSE;
 	HANDLE hInput, hOutput;
 	WIN_OBJECT_CONTROL wControl;
-	SECURITY_ATTRIBUTES sa = {sizeof(sa), &wControl.Security, FALSE};
 
-	if (!AclCreateControl(WIN_O_IRWX, WIN_O_IRWX, &wControl)){
-		return(FALSE);
-	}else if (!CreatePipe(&hInput, &hOutput, &sa, WIN_PIPE_BUF)){
+	if (!CreatePipe(&hInput, &hOutput, NULL, WIN_PIPE_BUF)){
 		WIN_ERR("CreatePipe(%d): %s\n", WIN_PIPE_BUF, win_strerror(GetLastError()));
 	}else{
 		Result[0].Handle = hInput;
