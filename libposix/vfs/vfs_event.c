@@ -33,7 +33,7 @@
 /************************************************************/
 
 HANDLE 
-EventCreateFile(LPCSTR Name, BOOL Manual)
+EventCreateFile(LPCSTR Name)
 {
 	HANDLE hResult = NULL;
 	WIN_OBJECT_CONTROL wControl;
@@ -41,7 +41,7 @@ EventCreateFile(LPCSTR Name, BOOL Manual)
 
 	if (!AclCreateControl(EVENT_ALL_ACCESS, EVENT_ALL_ACCESS, &wControl)){
 		return(NULL);
-	}else if (!(hResult = CreateEvent(&sa, Manual, FALSE, Name))){
+	}else if (!(hResult = CreateEvent(&sa, FALSE, FALSE, Name))){
 		WIN_ERR("CreateEvent(%s): %s\n", Name, win_strerror(GetLastError()));
 	}
 	return(hResult);
@@ -50,12 +50,12 @@ EventCreateFile(LPCSTR Name, BOOL Manual)
 /************************************************************/
 
 HANDLE 
-event_attach(LPCSTR Name, BOOL Manual)
+event_attach(LPCSTR Name)
 {
 	HANDLE hResult = NULL;
 
 	if (!(hResult = OpenEvent(SYNCHRONIZE | EVENT_MODIFY_STATE, FALSE, Name))){
-		hResult = EventCreateFile(Name, Manual);
+		hResult = EventCreateFile(Name);
 	}
 	return(hResult);
 }
@@ -65,5 +65,5 @@ event_detach(HANDLE Handle)
 	if (!SetEvent(Handle)){
 		WIN_ERR("SetEvent(%d): %s\n", Handle, win_strerror(GetLastError()));
 	}
-	CloseHandle(Handle);
+	NtClose(Handle);
 }

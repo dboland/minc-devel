@@ -153,8 +153,8 @@ vfs_PROCESS_ATTACH(HINSTANCE Instance, LPVOID Reserved)
 	__Globals = __Session->Globals;
 	__SidMachine = &__Globals->SidMachine;
 	__Frequency = &__Globals->Frequency;
-	__PipeEvent = event_attach(OBJECT_NAME("PipeEvent"), FALSE);
-	__Interrupt = event_attach(OBJECT_NAME("Interrupt"), FALSE);
+	__PipeEvent = event_attach(OBJECT_NAME("PipeEvent"));
+	__Interrupt = event_attach(OBJECT_NAME("Interrupt"));
 	return(TRUE);
 }
 BOOL 

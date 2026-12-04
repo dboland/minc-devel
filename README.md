@@ -51,6 +51,52 @@ similar but even better is really good.
 just Ethernet or WLAN are awesome, as I have a WWAN Sierra modem so that 
 being detected as ndis14 in **ifconfig** is super cool.
 
+And some more reasons from other users:
+
+* I prefer it to Cygwin and MSYS2, because it offers a tidy offline 
+installer, vs. the messy online-only package manager Cygwin uses as 
+an installer, or the hundreds of forks of MSYS2/MinGW of which I have 
+never been able to tell which is the "definitive" version.
+
+## Mounting
+
+After installation, only the filesystem root is mounted. Installing 
+MinC is done by the administrator, which hides the network shares on 
+Vista (and onwards) distros. You would need to fill in the file system 
+table yourself, by looking up your drives in the system message log 
+(dmesg).
+
+So if you want to access all mapped Windows drives, use the **mkent** 
+program to generate the file system table (*/etc/fstab*) for you. The 
+program prints out the table to the terminal window by default, but 
+you can redirect the output to overwrite the appropriate file:
+
+	mkent fstab >/etc/fstab
+
+To mount your drives from this new file, use the **mount** command:
+
+	mount -a
+
+The *-a* flag tells MinC to mount all fixed drives. Network and USB 
+drives are not mounted automatically, because in older versions of 
+Windows, your terminal would freeze if accessing a disconnected network 
+drive.
+
+## Networking
+
+To be able to connect to a remote machine, your system needs to know 
+the IP address of the machine. This is done by looking up the machine 
+in a Domain Name System (DNS). For this, MinC needs the address of 
+your provider's DNS server. You can find the address in the 
+*/etc/resolv.conf* file, which is created during installation.
+
+This file is refreshed each time you open the Console by a special 
+command in your *.profile* file, residing in your */home* folder. To 
+check if MinC gets your provider's DNS address right, you can again 
+use the **mkent** command:
+
+	mkent resolv
+
 ## Contribute
 
 If you want to contribute to the MinC project, these are the rules of 
