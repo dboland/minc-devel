@@ -16,12 +16,10 @@
 
 #include "../libtrace/libtrace.h"
 
-//LPSTR win_strsid(PSID Sid);
-//LPSTR win_strerror(HRESULT Error);
+extern __attribute__((dllimport)) WIN_MOUNT	*__Mounts;
+extern __attribute__((dllimport)) WIN_DEV_CLASS	*__Devices;
 
 #define WIN_ERR		printf
-
-extern __attribute__((dllimport)) WIN_MOUNT	*__Mounts;
 
 /************************************************************/
 
@@ -236,6 +234,16 @@ wtrace_NAMEI(WIN_NAMEIDATA *Path, LPSTR Buffer)
 		WIN_ERR("wtrace_NAMEI(%ls): %s\n", Path->Resolved, win_strerror(GetLastError()));
 	}
 }
+VOID 
+wtrace_DEVICE(DWORD DeviceId, LPSTR Buffer)
+{
+	WIN_DEVICE *pwDevice = DEVICE(DeviceId);
+
+	Buffer += sprintf(Buffer, "wtrace_DEVICE");
+	if (!vfs_DEVICE(pwDevice, Buffer)){
+		WIN_ERR("wtrace_DEVICE(0x%x): %s\n", DeviceId, win_strerror(GetLastError()));
+	}
+}
 
 /************************************************************/
 
@@ -277,6 +285,9 @@ win_ktrace(STRUCT_TYPE Type, LONG Size, PVOID Data)
 			break;
 		case STRUCT_NAMEI:
 			wtrace_NAMEI((WIN_NAMEIDATA *)Data, pszBuffer);
+			break;
+		case STRUCT_DEVICE:
+			wtrace_DEVICE(atoi(Data), pszBuffer);
 			break;
 	}
 	printf(pszBuffer);

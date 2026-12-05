@@ -53,6 +53,7 @@ pdo_match(WIN_CFDATA *Config, WIN_CFDRIVER *Driver)
 			pwDevice->DeviceId = sClass + sUnit;
 			win_wcscpy(pwDevice->NtName, Config->NtName);
 			win_wcscpy(pwDevice->ClassId, Driver->ClassId);
+			win_wcslcpy(pwDevice->DosPath, Config->DosPath, MAX_PATH);
 			bResult = config_attach(pwDevice, sClass);
 			break;
 		}

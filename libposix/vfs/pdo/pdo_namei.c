@@ -38,7 +38,7 @@ PDOLookupClass(LPCWSTR ClassID, LPWSTR Result)
 	WIN_VNODE vNode;
 	DWORD dwResult;
 	WIN_FLAGS wFlags = {GENERIC_READ, 0, 0, REG_SZ, FALSE};
-	WIN_NAMEIDATA wPath;
+	WIN_NAMEIDATA wPath = {0};
 
 	if (reg_open(reg_namei(&wPath, REG_CLASS, ClassID), &wFlags, &vNode)){
 		if (!reg_read(&vNode, L"Class", Result, MAX_NAME, &dwResult)){
@@ -82,13 +82,13 @@ PDOLookupService(LPCWSTR Service, DWORD Bus)
 {
 	DWORD dwResult = Bus;
 
-	if (!wcscmp(Service, L"Serial")){
+	if (!wcscmp(Service, L"serial")){
 		dwResult |= DEV_CLASS_SERIAL;
 
-	}else if (!wcscmp(Service, L"Parport")){
+	}else if (!wcscmp(Service, L"parport")){
 		dwResult |= DEV_CLASS_PRINTER;
 
-	}else if (!wcsncmp(Service, L"BTH", 3)){
+	}else if (!wcsncmp(Service, L"bth", 3)){
 		dwResult |= DEV_CLASS_USB;
 
 	}
@@ -170,6 +170,28 @@ PDOLookup(LPCWSTR Bus, LPCWSTR Class, LPCWSTR Service)
 
 /************************************************************/
 
+WIN_NAMEIDATA *
+pdo_namei(WIN_NAMEIDATA *Result, LPCWSTR Src, LPWSTR ClassId)
+{
+	LPWSTR pszDest = win_wcpcpy(Result->Resolved, DRIVER_ROOT);
+	LPWSTR pszBase = pszDest;
+	WCHAR C;
+
+	while (C = *Src){
+		Src++;
+		if (C == '#'){
+			pszBase = pszDest;
+			C = '\\';
+		}
+		*pszDest++ = C;
+	}
+	*pszDest = 0;
+	*pszBase++ = 0;
+	/* GUID of attached device
+	 */
+	win_wcslcpy(ClassId, pszBase, MAX_GUID);
+	return(Result);
+}
 BOOL 
 pdo_lookup(WIN_CFDATA *Config, DWORD Flags, WIN_CFDRIVER *Driver)
 {
@@ -177,26 +199,24 @@ pdo_lookup(WIN_CFDATA *Config, DWORD Flags, WIN_CFDRIVER *Driver)
 	WIN_VNODE vNode = {0};
 	DWORD dwSize;
 	WIN_FLAGS wFlags = {GENERIC_READ, 0, 0, REG_SZ, FALSE};
-	WIN_NAMEIDATA wPath;
+	WIN_NAMEIDATA wPath = {0};
 	WCHAR szClass[MAX_GUID];
 	WCHAR szText[MAX_TEXT];
 
 	ZeroMemory(Driver, sizeof(WIN_CFDRIVER));
-	if (reg_open(reg_namei(&wPath, REG_DRIVER, Config->DosPath), &wFlags, &vNode)){
-
-		/* GUID of attached device
-		 */
-		win_wcscpy(Driver->ClassId, wPath.R);
+	if (reg_open(pdo_namei(&wPath, Config->DosPath, Driver->ClassId), &wFlags, &vNode)){
 
 		/* Device Class ("Components" in msinfo32.exe)
 		 */
 		if (reg_read(&vNode, L"ClassGUID", szClass, MAX_GUID, &dwSize)){
-			PDOLookupClass(szClass, Driver->NtClass);
+			PDOLookupClass(szClass, Driver->Class);
 		}
 		/* Device Driver (*.sys)
 		 */
 		if (!reg_read(&vNode, L"Service", Driver->Service, MAX_NAME, &dwSize)){
-			win_wcscpy(Driver->Service, Driver->NtClass);
+			win_wcscpy(Driver->Service, Driver->Class);
+		}else{
+			win_wcslcase(Driver->Service);		/* ReactOS */
 		}
 		if (!reg_read(&vNode, L"LocationInformation", Driver->Location, MAX_COMMENT, &dwSize)){
 			win_wcscpy(win_wcpcpy(Driver->Location, Driver->Service), L".sys");
@@ -211,6 +231,6 @@ pdo_lookup(WIN_CFDATA *Config, DWORD Flags, WIN_CFDRIVER *Driver)
 	}else{
 		WIN_ERR("reg_open(%ls): %s\n", wPath.Resolved, win_strerror(GetLastError()));
 	}
-	Config->DeviceType = PDOLookup(Config->BusName, Driver->NtClass, Driver->Service);
+	Config->DeviceType = PDOLookup(Config->BusName, Driver->Class, Driver->Service);
 	return(bResult);
 }

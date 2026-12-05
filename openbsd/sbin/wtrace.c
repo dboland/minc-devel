@@ -30,6 +30,7 @@ usage(const char *prog)
 	printf("Usage: %s [options]\n", prog);
 	printf("\nOptions\n");
 	printf(" -C ACCOUNT\t\t%s\n", "print capabilities of ACCOUNT");
+	printf(" -D ID\t\t\t%s\n", "print driver info with ID of device");
 	printf(" -I\t\t\t%s\n", "print processor Information");
 	printf(" -P\t\t\t%s\n", "print Process token");
 	printf(" -T\t\t\t%s\n", "print Thread token (if any)");
@@ -195,6 +196,9 @@ main(int argc, char* argv[])
 			break;
 		case 'C':
 			win_ktrace(STRUCT_SID_RIGHTS, 0x0800, token);
+			break;
+		case 'D':
+			win_ktrace(STRUCT_DEVICE, 0x0800, token);
 			break;
 		case 'M':
 			win_ktrace(STRUCT_MOUNT, 0x800, token);

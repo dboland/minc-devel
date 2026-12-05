@@ -142,7 +142,6 @@ vfs_getconf(WIN_CFDATA *Config, DWORD Flags)
 	}else if (VfsQueryDosDevice(pszNext, Config->NtPath)){
 		Config->DosPath = pszNext;
 		Config->FSType = VfsBusName(pszNext, Config->BusName);
-		Config->Depth = VfsClassName(Config->NtPath, Config->ClassName);
 		win_wcsucase(Config->BusName);
 		Config->NtName = win_basename(Config->NtPath);
 		Config->Next += wcslen(pszNext) + 1;

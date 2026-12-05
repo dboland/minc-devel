@@ -46,6 +46,7 @@
 #include "msvc_posix.h"
 #include "vfs_types.h"
 #include "char_types.h"
+#include "arch_types.h"
 
 #define WIN_ERR		msvc_printf
 

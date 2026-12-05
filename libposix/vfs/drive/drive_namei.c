@@ -75,7 +75,7 @@ drive_lookup(WIN_CFDATA *Config, DWORD Flags, WIN_STATVFS *Result)
 	ZeroMemory(Result, sizeof(WIN_STATVFS));
 	switch (uiType){
 		case DRIVE_REMOVABLE:
-			Config->DeviceType = DriveLookupStorage(Config->ClassName);
+			Config->DeviceType = DriveLookupStorage(Config->NtName);
 			break;
 		case DRIVE_NO_ROOT_DIR:		/* Not mounted */
 			Config->DeviceType = DriveLookupDevice(Config->BusName);

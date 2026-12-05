@@ -60,8 +60,9 @@ msgbuf_PDO(WIN_CFDATA *Config, WIN_CFDRIVER *Driver, LPSTR Result)
 	}
 	psz += sprintf(psz, "%ls at %ls", Config->NtName, Config->BusName);
 	psz += sprintf(psz, " %ls", cfexpand(Driver->Location));
-	psz += sprintf(psz, ", class %ls", Driver->NtClass);
+	psz += sprintf(psz, ", class %ls", Driver->Class);
 	psz += sprintf(psz, ", type 0x%04x", Config->DeviceType);
+	psz += sprintf(psz, ", id %d", Driver->DeviceId);
 	psz += sprintf(psz, ", flags 0x%x", Config->Flags);
 	psz += sprintf(psz, ", \"%ls\"", cfexpand(Driver->Comment));
 	*psz++ = '\n';
@@ -81,6 +82,7 @@ msgbuf_DRIVE(WIN_CFDATA *Config, WIN_STATVFS *Stat, LPSTR Result)
 	}
 	psz += sprintf(psz, "%ls at %ls drive", Config->NtName, Config->BusName);
 	psz += sprintf(psz, ", type 0x%04x", Config->DeviceType);
+	psz += sprintf(psz, ", id %d", Stat->DeviceId);
 	psz += sprintf(psz, ", flags 0x%x", Config->Flags);
 	*psz++ = '\n';
 	*psz = 0;
@@ -101,6 +103,7 @@ msgbuf_WINSOCK(WIN_IFDATA *Config, WIN_IFDRIVER *Driver, LPSTR Result)
 	psz += sprintf(psz, ", ifindex %d", pwDevice->Index);
 	psz += sprintf(psz, ", iftype %d", Driver->IfType);
 	psz += sprintf(psz, ", type 0x%04x", Config->DeviceType);
+	psz += sprintf(psz, ", id %d", Driver->DeviceId);
 	psz += sprintf(psz, ", flags 0x%x", Config->Flags);
 	psz += sprintf(psz, ", \"%ls\"", Driver->FriendlyName);
 	*psz++ = '\n';

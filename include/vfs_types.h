@@ -185,6 +185,7 @@ typedef struct _WIN_DEVICE {
 	WIN_VTYPE FileType;
 	DWORD DeviceType;
 	DWORD DeviceId;
+	WCHAR ClassId[MAX_GUID];
 	CHAR Name[MAX_NAME];
 	WIN_FS_TYPE FSType;
 	HANDLE Input;
@@ -193,8 +194,7 @@ typedef struct _WIN_DEVICE {
 	DWORD Flags;			/* see below */
 	DWORD Index;			/* driver-specific software context */
 	WCHAR NtName[MAX_NAME];
-	WCHAR ClassId[MAX_GUID];
-	WCHAR NtPath[MAX_PATH];
+	WCHAR DosPath[MAX_PATH];
 } WIN_DEVICE;
 
 #define WIN_DVF_PDO_READY		0x0100
@@ -214,12 +214,12 @@ typedef struct _WIN_DEVICE {
 
 typedef struct _WIN_CFDRIVER {
 	DWORD DeviceId;
-	WCHAR ClassId[MAX_GUID];
-	WCHAR NtClass[MAX_NAME];
+	WCHAR Class[MAX_NAME];
 	WCHAR Service[MAX_NAME];
 	WCHAR Location[MAX_COMMENT];
 	WCHAR Comment[MAX_COMMENT];
 	WCHAR NtPath[MAX_PATH];
+	WCHAR ClassId[MAX_GUID];
 } WIN_CFDRIVER;
 
 typedef struct _WIN_CFDATA {
@@ -232,7 +232,6 @@ typedef struct _WIN_CFDATA {
 	LPCWSTR DosPath;
 	LPCWSTR NtName;
 	WCHAR BusName[MAX_NAME];
-	WCHAR ClassName[MAX_NAME];
 	WCHAR NtPath[MAX_TEXT];
 } WIN_CFDATA;
 

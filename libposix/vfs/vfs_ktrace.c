@@ -83,9 +83,9 @@ vfs_ktrace(LPCWSTR Label, STRUCT_TYPE Type, PVOID Data)
 		case STRUCT_NAMEI:
 			vfs_NAMEI((WIN_NAMEIDATA *)Data, pszBuffer);
 			break;
-		case STRUCT_DEVICE:
-			vfs_DEVICE((WIN_DEVICE *)Data, pszBuffer);
-			break;
+//		case STRUCT_DEVICE:
+//			vfs_DEVICE((WIN_DEVICE *)Data, pszBuffer);
+//			break;
 		case STRUCT_NETFLAGS:
 			vfs_NETFLAGS(*(LONG *)Data, pszBuffer);
 			break;

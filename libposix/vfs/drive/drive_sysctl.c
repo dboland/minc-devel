@@ -40,7 +40,7 @@ drive_HW_DISKNAMES(WIN_DEVICE *Device, LPSTR Result)
 
 	if (!(Device->Flags & WIN_DVF_DRIVE_READY)){
 		lResult = sprintf(Result, "%s", Device->Name);
-	}else if (DriveStatVolume(Device->NtPath, &wMount)){
+	}else if (DriveStatVolume(Device->DosPath, &wMount)){
 		lResult = sprintf(Result, "%s:%lu", Device->Name, wMount.Serial);
 	}else{
 		lResult = sprintf(Result, "%s", Device->Name);

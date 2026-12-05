@@ -53,7 +53,7 @@ drive_match(WIN_CFDATA *Config, WIN_STATVFS *Result)
 		}else if (!pwDevice->Flags){
 			pwDevice->Flags = WIN_DVF_DRIVE_READY;
 			win_wcscpy(pwDevice->NtName, Config->NtName);
-			win_wcscpy(pwDevice->NtPath, Config->DosPath);
+			win_wcscpy(pwDevice->DosPath, Config->DosPath);
 			win_wcscpy(pwDevice->ClassId, DEVINTERFACE_PARTITION);
 			pwDevice->DeviceType = dwDeviceType;
 			pwDevice->DeviceId = sClass + sUnit;
