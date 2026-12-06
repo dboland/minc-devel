@@ -88,7 +88,7 @@ flflags_posix(WIN_VNODE *Node)
 	if (Node->CloseExec){
 		result |= O_CLOEXEC;
 	}
-	if (dwAttribs & FILE_FLAG_OVERLAPPED){
+	if (dwAttribs & FILE_FLAG_OPEN_NO_BLOCK){
 		result |= O_NONBLOCK;
 	}
 //	if (dwAttribs & FILE_FLAG_BACKUP_SEMANTICS){
@@ -115,7 +115,7 @@ flflags_win(WIN_FLAGS *Result, int flags)
 		Result->CloseExec = TRUE;
 	}
 	if (flags & O_NONBLOCK){
-		Result->Attribs |= FILE_FLAG_OVERLAPPED;
+		Result->Attribs |= FILE_FLAG_OPEN_NO_BLOCK;
 	}
 //	if (flags & O_DIRECTORY){
 //		Result->Attribs |= FILE_FLAG_BACKUP_SEMANTICS;

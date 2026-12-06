@@ -37,18 +37,13 @@ ws2_F_SETFL(WIN_VNODE *Node, WIN_FLAGS *Flags)
 {
 	BOOL bResult = FALSE;
 	HANDLE hEvent = NULL;
-	LONG lEvents = 0;
+	ULONG lState = 0;
 
-	/* Putting a WinSocket in non-blocking mode disables all connect() specific
-	 * errors like WSAECONNREFUSED, WSAENETUNREACH, WSAETIMEDOUT, and turns
-	 * them into the generic ERROR_UNEXP_NET_ERR with WriteFile().
-	 */
-	if (Flags->Attribs & FILE_FLAG_OVERLAPPED){	/* sshd.exe */
-		hEvent = Node->Event;
-		lEvents = FD_ALL_EVENTS;
+	if (Flags->Attribs & FILE_FLAG_OPEN_NO_BLOCK){	/* sshd.exe */
+		lState++;
 	}
-	if (SOCKET_ERROR == WSAEventSelect(Node->Socket, hEvent, lEvents)){
-		WIN_ERR("WSAEventSelect(%d): %s\n", Node->Event, win_strerror(GetLastError()));
+	if (SOCKET_ERROR == ioctlsocket(Node->Socket, FIONBIO, &lState)){
+		WIN_ERR("ioctlsocket(FIONREAD): %s\n", win_strerror(WSAGetLastError()));
 	}else{
 		Node->Access = Flags->Access;
 		Node->Attribs = Flags->Attribs;

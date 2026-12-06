@@ -37,8 +37,17 @@ VfsFileAttribs(LPSTR Buffer, DWORD Attribs)
 
 	psz += sprintf(psz, "  Attribs([0x%x]", Attribs);
 	if (Attribs != -1){
-		psz = WinFlagName(psz, FILE_FLAG_BACKUP_SEMANTICS, "BACKUP_SEMANTICS", Attribs, &Attribs);
+		psz = WinFlagName(psz, FILE_FLAG_WRITE_THROUGH, "WRITE_THROUGH", Attribs, &Attribs);
 		psz = WinFlagName(psz, FILE_FLAG_OVERLAPPED, "OVERLAPPED", Attribs, &Attribs);
+		psz = WinFlagName(psz, FILE_FLAG_NO_BUFFERING, "NO_BUFFERING", Attribs, &Attribs);
+		psz = WinFlagName(psz, FILE_FLAG_RANDOM_ACCESS, "RANDOM_ACCESS", Attribs, &Attribs);
+		psz = WinFlagName(psz, FILE_FLAG_SEQUENTIAL_SCAN, "SEQUENTIAL_SCAN", Attribs, &Attribs);
+		psz = WinFlagName(psz, FILE_FLAG_DELETE_ON_CLOSE, "DELETE_ON_CLOSE", Attribs, &Attribs);
+		psz = WinFlagName(psz, FILE_FLAG_BACKUP_SEMANTICS, "BACKUP_SEMANTICS", Attribs, &Attribs);
+		psz = WinFlagName(psz, FILE_FLAG_POSIX_SEMANTICS, "POSIX_SEMANTICS", Attribs, &Attribs);
+		psz = WinFlagName(psz, FILE_FLAG_OPEN_NO_BLOCK, "OPEN_NO_BLOCK", Attribs, &Attribs);
+		psz = WinFlagName(psz, FILE_FLAG_OPEN_REPARSE_POINT, "OPEN_REPARSE_POINT", Attribs, &Attribs);
+		psz = WinFlagName(psz, FILE_FLAG_OPEN_NO_RECALL, "OPEN_NO_RECALL", Attribs, &Attribs);
 		psz = WinFlagName(psz, FILE_ATTRIBUTE_READONLY, "READONLY", Attribs, &Attribs);
 		psz = WinFlagName(psz, FILE_ATTRIBUTE_HIDDEN, "HIDDEN", Attribs, &Attribs);
 		psz = WinFlagName(psz, FILE_ATTRIBUTE_SYSTEM, "SYSTEM", Attribs, &Attribs);

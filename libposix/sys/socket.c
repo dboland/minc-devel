@@ -37,13 +37,12 @@ sflags_debug(int flags, const char *lable)
 {
 	DWORD dwRemain = flags;
 
-	WIN_ERR("  %s(0x%x): ", lable, dwRemain);
+	WIN_ERR("  %s([0x%x]", lable, dwRemain);
 	win_flagname(MSG_OOB, "OOB", dwRemain, &dwRemain);
 	win_flagname(MSG_DONTROUTE, "DONTROUTE", dwRemain, &dwRemain);
 	win_flagname(MSG_NOSIGNAL, "NOSIGNAL", dwRemain, &dwRemain);
 	win_flagname(MSG_DONTWAIT, "DONTWAIT", dwRemain, &dwRemain);
-
-	WIN_ERR(" remain(0x%x)\n", dwRemain);
+	WIN_ERR("[0x%x])\n", dwRemain);
 }
 void 
 saddr_debug(const struct sockaddr *addr, socklen_t addrlen, const char *label)
@@ -359,6 +358,7 @@ sys_sendto(call_t call, int sockfd, const void *buf, size_t size, int flags,
 	if (pwTask->TracePoints & KTRFAC_GENIO){
 		ktrace_GENIO(pwTask, sockfd, UIO_WRITE, buf, size);
 	}
+//sflags_debug(flags, "sys_sendto");
 	if (sockfd < 0 || sockfd >= OPEN_MAX){	/* sshd.exe */
 		result = -EBADF;
 	}else if (!vfs_sendto(&pvNodes[sockfd], buf, size, flags, saddr_win(pwTask, &sAddress, dest_addr, &addrlen), addrlen, &dwResult)){

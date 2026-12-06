@@ -45,12 +45,16 @@ ws2_FIONREAD(SOCKET Socket, ULONG *Result)
 	return(bResult);
 }
 BOOL 
-ws2_FIONBIO(WIN_VNODE *Node, DWORD Attribs)
+ws2_FIONBIO(WIN_VNODE *Node, ULONG Attribs)
 {
 	BOOL bResult = FALSE;
 	LONG lEvents = 0;
 	HANDLE hEvent = NULL;
 
+	/* Putting a WinSocket in non-blocking mode disables all connect() specific
+	 * errors like WSAECONNREFUSED, WSAENETUNREACH, WSAETIMEDOUT, and turns
+	 * them into the generic ERROR_UNEXP_NET_ERR with WriteFile().
+	 */
 	if (Attribs & FILE_FLAG_OVERLAPPED){
 		lEvents = FD_ALL_EVENTS;
 		hEvent = Node->Event;

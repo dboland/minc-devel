@@ -128,14 +128,11 @@ BOOL
 vfs_write(WIN_VNODE *Node, LPCVOID Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
-//	OVERLAPPED ovl = {0, 0, 0, 0, Node->Event};
 
 	switch (Node->FSType){
+		case FS_TYPE_WINSOCK:
 		case FS_TYPE_DISK:
 			bResult = WriteFile(Node->Handle, Buffer, Size, Result, NULL);
-			break;
-		case FS_TYPE_WINSOCK:
-			bResult = ws2_write(Node, Buffer, Size, Result);
 			break;
 		case FS_TYPE_PIPE:
 			bResult = pipe_write(Node, Buffer, Size, Result);

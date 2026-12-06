@@ -50,6 +50,22 @@
 //#define MAX_ARGBUF			0x40000		/* GNU configure */
 #define MAX_FILESIZE			0xFFFFFFF0000	/* 16 TB minus 64 KB */
 
+/* To add a new Flag (FILE_FLAG_OPEN_NO_BLOCK), we need to
+ * re-define the existing constants so the compiler helps
+ * us not to use reserved values.
+ */
+#define FILE_FLAG_WRITE_THROUGH		0x80000000
+#define FILE_FLAG_OVERLAPPED		1073741824	/* 0x40000000 */
+#define FILE_FLAG_NO_BUFFERING		536870912	/* 0x20000000 */
+#define FILE_FLAG_RANDOM_ACCESS		268435456	/* 0x10000000 */
+#define FILE_FLAG_SEQUENTIAL_SCAN	134217728	/* 0x08000000 */
+#define FILE_FLAG_DELETE_ON_CLOSE	67108864	/* 0x04000000 */
+#define FILE_FLAG_BACKUP_SEMANTICS	33554432	/* 0x02000000 */
+#define FILE_FLAG_POSIX_SEMANTICS	16777216	/* 0x01000000 */
+#define FILE_FLAG_OPEN_NO_BLOCK		0x00400000
+#define FILE_FLAG_OPEN_REPARSE_POINT	2097152		/* 0x00200000 */
+#define FILE_FLAG_OPEN_NO_RECALL	1048576		/* 0x00100000 */
+
 /* winnt.h */
 
 /* We need at least FILE_WRITE_ATTRIBUTES to CreateHardLink() 

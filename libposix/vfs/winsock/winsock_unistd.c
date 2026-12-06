@@ -51,18 +51,6 @@ ws2_close(WIN_VNODE *Node)
 	return(bResult);
 }
 BOOL 
-ws2_write(WIN_VNODE *Node, LPCSTR Buffer, DWORD Size, DWORD *Result)
-{
-	BOOL bResult = FALSE;
-
-	if (sock_write(Node, Buffer, Size, Result)){
-		bResult = TRUE;
-//	}else{
-//		WIN_ERR("ws2_write(%d): %s\n", Node->Socket, win_strerror(WSAGetLastError()));
-	}
-	return(bResult);
-}
-BOOL 
 ws2_read(WIN_TASK *Task, WIN_VNODE *Node, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;

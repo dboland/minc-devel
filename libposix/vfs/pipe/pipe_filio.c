@@ -46,7 +46,7 @@ pipe_FIONREAD(WIN_VNODE *Node, ULONG *Result)
 	return(bResult);
 }
 BOOL 
-pipe_FIONBIO(WIN_VNODE *Node, DWORD Attribs)
+pipe_FIONBIO(WIN_VNODE *Node, ULONG Attribs)
 {
 	BOOL bResult = FALSE;
 	ULONG ulMode = PIPE_WAIT;
