@@ -56,8 +56,14 @@ ws2_read(WIN_TASK *Task, WIN_VNODE *Node, LPSTR Buffer, DWORD Size, DWORD *Resul
 	BOOL bResult = FALSE;
 	OVERLAPPED ovl = {0, 0, 0, 0, Node->Event};
 
+	/* Below fallback shouldn't be necessary. The whole point
+	 * of leaving a socket blocked is to be able to simply read()
+	 * and write() on it.
+	 */
 	if (ReadFile(Node->Handle, Buffer, Size, Result, &ovl)){
 		bResult = TRUE;
+	}else if (ERROR_IO_PENDING == GetLastError()){		/* ReactOS */
+		bResult = GetOverlappedResult(Node->Handle, &ovl, Result, TRUE);
 	}
 	return(bResult);
 }
@@ -69,6 +75,8 @@ ws2_write(WIN_VNODE *Node, LPCSTR Buffer, DWORD Size, DWORD *Result)
 
 	if (WriteFile(Node->Handle, Buffer, Size, Result, &ovl)){
 		bResult = TRUE;
+	}else if (ERROR_IO_PENDING == GetLastError()){		/* ReactOS */
+		bResult = GetOverlappedResult(Node->Handle, &ovl, Result, TRUE);
 	}
 	return(bResult);
 }

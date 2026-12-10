@@ -176,8 +176,8 @@ errno_posix(DWORD Error)
 		case ERROR_PIPE_BUSY:			/* 231: All pipe instances are busy */
 			SetEvent(__PipeEvent);		/* logger.exe */
 		case ERROR_MORE_DATA:
-		case ERROR_IO_PENDING:
-		case ERROR_LOCK_VIOLATION:		/* 33: Another process has locked a portion of the file. */
+//		case ERROR_IO_PENDING:			/* 997: Overlapped I/O operation is in progress. */
+//		case ERROR_LOCK_VIOLATION:		/* 33: Another process has locked a portion of the file. */
 			result = EAGAIN;
 			break;
 		case ERROR_NOT_SAME_DEVICE:

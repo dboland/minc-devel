@@ -71,8 +71,8 @@ ws2_socket(UINT Family, UINT Type, INT Protocol, WIN_VNODE *Result)
 	 * Also, socket() seems to return a non-blocking socket,
 	 * subsequent ReadFile() failing with WSAEWOULDBLOCK.
 	 */
-	sResult = WSASocket(Family, Type, Protocol, NULL, 0, 0);
 //	sResult = socket(Family, Type, Protocol);
+	sResult = WSASocket(Family, Type, Protocol, NULL, 0, 0);
 	if (sResult != INVALID_SOCKET){
 		Result->Socket = sResult;
 		Result->FSType = FS_TYPE_WINSOCK;
@@ -184,7 +184,11 @@ ws2_sendto(WIN_VNODE *Node, LPCSTR Buffer, UINT Size, DWORD Flags, CONST LPSOCKA
 	/* On WinXP SP2 we get "A blocking operation was interrupted by
 	 * a call to WSACancelBlockingCall" (traceroute.exe).
 	 */
-	uiResult = sendto(Node->Socket, Buffer, Size, uiFlags, To, ToLen);
+	if (!To && !ToLen){		/* ReactOS */
+		uiResult = send(Node->Socket, Buffer, Size, uiFlags);
+	}else{
+		uiResult = sendto(Node->Socket, Buffer, Size, uiFlags, To, ToLen);
+	}
 	if (uiResult != SOCKET_ERROR){
 		*Result = uiResult;
 	}else{
