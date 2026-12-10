@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2016 Daniel Boland <dboland@xs4all.nl>.
+ * Copyright (c) 2026 Daniel Boland <dboland@xs4all.nl>.
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -28,45 +28,5 @@
  *
  */
 
-#include <sys/tty.h>
-
-/****************************************************/
-
-int 
-term_USER_NAMEI_TTY(dev_t id, char *buf, size_t buflen)
-{
-	int result = -ENOENT;
-	int index = 0;
-	WIN_TTY *pwTerminal = __Terminals;
-
-	while (index < WIN_TTY_MAX){
-		if (pwTerminal->DeviceId == id){
-			win_strlcpy(buf, pwTerminal->Name, buflen);
-			result = 0;
-			break;
-		}
-		index++;
-		pwTerminal++;
-	}
-	return(result);
-}
-
-/****************************************************/
-
-VOID 
-term_revoke(WIN_TTY *Terminal)
-{
-	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
-			char_revoke(Terminal);
-			break;
-		case FS_TYPE_PDO:
-			pdo_revoke(DEVICE(Terminal->DeviceId));
-			break;
-		case FS_TYPE_MAILSLOT:
-			mail_revoke(Terminal);
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-}
+#include "terminal_poll.c"
+#include "terminal_unistd.c"

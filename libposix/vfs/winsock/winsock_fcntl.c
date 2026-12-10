@@ -36,14 +36,15 @@ BOOL
 ws2_F_SETFL(WIN_VNODE *Node, WIN_FLAGS *Flags)
 {
 	BOOL bResult = FALSE;
+	LONG lEvents = 0;
 	HANDLE hEvent = NULL;
-	ULONG lState = 0;
 
-	if (Flags->Attribs & FILE_FLAG_OPEN_NO_BLOCK){	/* sshd.exe */
-		lState++;
+	if (Flags->Attribs & FILE_FLAG_OPEN_NO_BLOCK){
+		lEvents = FD_ALL_EVENTS;
+		hEvent = Node->Event;
 	}
-	if (SOCKET_ERROR == ioctlsocket(Node->Socket, FIONBIO, &lState)){
-		WIN_ERR("ioctlsocket(FIONREAD): %s\n", win_strerror(WSAGetLastError()));
+	if (SOCKET_ERROR == WSAEventSelect(Node->Socket, hEvent, lEvents)){
+		WIN_ERR("WSAEventSelect(%d): %s\n", Node->Socket, win_strerror(WSAGetLastError()));
 	}else{
 		Node->Access = Flags->Access;
 		Node->Attribs = Flags->Attribs;

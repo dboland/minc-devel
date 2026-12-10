@@ -33,7 +33,7 @@
 /****************************************************/
 
 BOOL 
-con_TIOCSCTTY(WIN_DEVICE *Device, WIN_TASK *Task, WIN_TTY *Terminal)
+con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
 {
 	WIN_FLAGS wFlags = {GENERIC_READ | GENERIC_WRITE, 
 		FILE_SHARE_READ | FILE_SHARE_WRITE, 
@@ -51,13 +51,14 @@ con_TIOCSCTTY(WIN_DEVICE *Device, WIN_TASK *Task, WIN_TTY *Terminal)
 //	Terminal->Input = CharOpenFile("CONIN$", &wFlags, &sa);
 //	Terminal->Output = CharOpenFile("CONOUT$", &wFlags, &sa);
 	Terminal->FSType = FS_TYPE_CHAR;
+	Terminal->Event = Terminal->Input;
 	Terminal->SessionId = Task->SessionId;
 	Terminal->GroupId = Task->GroupId;
 	SetConsoleTextAttribute(Terminal->Output, BACKGROUND_BLACK | FOREGROUND_WHITE);
 	GetConsoleScreenBufferInfo(Terminal->Output, &Terminal->Info);
 	SetConsoleOutputCP(CP_UTF8);
 	Device->FSType = FS_TYPE_CHAR;
-	Device->Event = Terminal->Input;
+//	Device->Event = Terminal->Input;
 	Task->Flags |= WIN_PS_CONTROLT;
 	Task->TerminalId = Terminal->Index;
 	GetConsoleMode(Terminal->Input, &dwMode[0]);

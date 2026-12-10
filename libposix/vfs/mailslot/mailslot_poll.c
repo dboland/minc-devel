@@ -33,19 +33,25 @@
 /****************************************************/
 
 BOOL 
-mail_poll(WIN_VNODE *Node, WIN_POLLFD *Info, DWORD *Result)
+mail_poll(WIN_DEVICE *Device, WIN_POLLFD *Info, DWORD *Result)
 {
-	BOOL bResult = FALSE;
+	BOOL bResult = TRUE;
+	SHORT sResult = WIN_POLLERR;
+	SHORT sMask = Info->Events | WIN_POLLIGNORE;
+	DWORD dwSize = 0;
+	DWORD dwCount = 0;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:
-			bResult = tty_poll(TERMINAL(Node->Index), Info, Result);
-			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_poll(DEVICE(Node->DeviceId), Info, Result);
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	if (!GetMailslotInfo(Device->Input, NULL, &dwSize, &dwCount, NULL)){
+		bResult = FALSE;
+	}else if (dwSize == MAILSLOT_NO_MESSAGE){
+		sResult = WIN_POLLOUT;
+	}else if (dwSize){
+		sResult = WIN_POLLOUT | WIN_POLLIN;
+	}else{
+		sResult = 0;
+	}
+	if (Info->Result = sMask & sResult){
+		*Result += 1;
 	}
 	return(bResult);
 }

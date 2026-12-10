@@ -68,8 +68,11 @@ ws2_socket(UINT Family, UINT Type, INT Protocol, WIN_VNODE *Result)
 
 	/* WSASocket() needs the "SystemRoot" environment variable
 	 * to be present (WSAEPROVIDERFAILEDINIT).
+	 * Also, socket() seems to return a non-blocking socket,
+	 * subsequent ReadFile() failing with WSAEWOULDBLOCK.
 	 */
 	sResult = WSASocket(Family, Type, Protocol, NULL, 0, 0);
+//	sResult = socket(Family, Type, Protocol);
 	if (sResult != INVALID_SOCKET){
 		Result->Socket = sResult;
 		Result->FSType = FS_TYPE_WINSOCK;

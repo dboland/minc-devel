@@ -52,6 +52,7 @@ vfs_F_DUPFD(WIN_VNODE *Node, BOOL CloseExec, WIN_VNODE *Result)
 		case FS_TYPE_CHAR:
 			bResult = char_F_DUPFD(Node, hProcess, dwOptions, Result);
 			break;
+		case FS_TYPE_TERMINAL:
 		case FS_TYPE_MAILSLOT:
 		case FS_TYPE_PDO:
 			bResult = pdo_F_DUPFD(Node, hProcess, dwOptions, Result);
@@ -78,6 +79,7 @@ vfs_F_INHERIT(WIN_VNODE *Node, HANDLE Process)
 		case FS_TYPE_CHAR:
 			bResult = char_F_DUPFD(Node, Process, dwOptions, Node);
 			break;
+		case FS_TYPE_TERMINAL:
 		case FS_TYPE_MAILSLOT:
 		case FS_TYPE_PDO:
 			bResult = pdo_F_DUPFD(Node, Process, dwOptions, Node);

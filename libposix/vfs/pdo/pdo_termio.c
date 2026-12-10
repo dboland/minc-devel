@@ -40,11 +40,11 @@ pdo_TIOCSCTTY(WIN_DEVICE *Device, WIN_TASK *Task)
 	switch (Device->DeviceType){
 		case DEV_TYPE_PTY:
 		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCSCTTY(Device, Task, tty_attach(Device));
+			bResult = con_TIOCSCTTY(tty_attach(Device), Device, Task);
 			break;
-//		case DEV_TYPE_COM:
-//			bResult = com_TIOCSCTTY(Device, Task, tty_attach(Device));
-//			break;
+		case DEV_TYPE_PCCOM:
+			bResult = pccom_TIOCSCTTY(tty_attach(Device), Device, Task);
+			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);
 	}

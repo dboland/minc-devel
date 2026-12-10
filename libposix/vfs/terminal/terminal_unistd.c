@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Daniel Boland <dboland@xs4all.nl>.
+ * Copyright (c) 2026 Daniel Boland <dboland@xs4all.nl>.
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -182,27 +182,19 @@ tty_write(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size, DWORD *Result)
 	return(bResult);
 }
 BOOL 
-tty_poll(WIN_TTY *Terminal, WIN_POLLFD *Info, DWORD *Result)
+tty_revoke(WIN_TTY *Terminal)
 {
-	BOOL bResult = TRUE;
-	SHORT sResult = WIN_POLLERR;
-	SHORT sMask = Info->Events | WIN_POLLIGNORE;
-	DWORD dwSize = 0;
-	DWORD dwCount = 0;
+	BOOL bResult = FALSE;
 
-	if (*__Input || __Clipboard){		/* nano.exe */
-		sResult = WIN_POLLIN;
-	}else if (!GetMailslotInfo(Terminal->Input, NULL, &dwSize, &dwCount, NULL)){
-		bResult = FALSE;
-	}else if (dwSize == MAILSLOT_NO_MESSAGE){
-		sResult = WIN_POLLOUT;
-	}else if (dwSize){
-		sResult = WIN_POLLOUT | WIN_POLLIN;
-	}else{
-		sResult = 0;
-	}
-	if (Info->Result = sMask & sResult){
-		*Result += 1;
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
+			bResult = TRUE;
+			break;
+		case DEV_TYPE_PTY:
+			bResult = pty_revoke(DEVICE(Terminal->DeviceId), Terminal);
+			break;
+		default:
+			SetLastError(ERROR_BAD_DEVICE);
 	}
 	return(bResult);
 }

@@ -92,7 +92,6 @@ CHAR 	*__PROGNAME;		/* ktrace.c */
 #include "sys/fcntl.c"
 #include "sys/namei.c"
 #include "sys/msgbuf.c"
-#include "sys/tty.c"
 #include "sys/systm.c"		/* disk_init() */
 #include "sys/stat.c"
 #include "sys/syscall.c"

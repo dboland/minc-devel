@@ -69,6 +69,7 @@ vfs_close(WIN_VNODE *Node)
 		case FS_TYPE_CHAR:
 			bResult = char_close(Node);
 			break;
+		case FS_TYPE_TERMINAL:
 		case FS_TYPE_MAILSLOT:
 		case FS_TYPE_PDO:
 			bResult = pdo_close(Node);
@@ -111,13 +112,16 @@ vfs_read(WIN_TASK *Task, WIN_VNODE *Node, LPVOID Buffer, DWORD Size, DWORD *Resu
 			bResult = pipe_read(Task, Node, Buffer, Size, Result);
 			break;
 		case FS_TYPE_MAILSLOT:
-			bResult = mail_read(Task, Node, Buffer, Size, Result);
+			bResult = pty_read(DEVICE(Node->DeviceId), Buffer, Size, Result);
 			break;
 		case FS_TYPE_CHAR:
 			bResult = char_read(Task, Node, Buffer, Size, Result);
 			break;
 		case FS_TYPE_PDO:
 			bResult = pdo_read(Task, DEVICE(Node->DeviceId), Buffer, Size, Result);
+			break;
+		case FS_TYPE_TERMINAL:
+			bResult = tty_read(Task, TERMINAL(Node->Index), Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
@@ -130,7 +134,6 @@ vfs_write(WIN_VNODE *Node, LPCVOID Buffer, DWORD Size, DWORD *Result)
 	BOOL bResult = FALSE;
 
 	switch (Node->FSType){
-		case FS_TYPE_WINSOCK:
 		case FS_TYPE_DISK:
 			bResult = WriteFile(Node->Handle, Buffer, Size, Result, NULL);
 			break;
@@ -138,13 +141,16 @@ vfs_write(WIN_VNODE *Node, LPCVOID Buffer, DWORD Size, DWORD *Result)
 			bResult = pipe_write(Node, Buffer, Size, Result);
 			break;
 		case FS_TYPE_MAILSLOT:
-			bResult = mail_write(Node, Buffer, Size, Result);
+			bResult = pty_write(DEVICE(Node->DeviceId), Buffer, Size, Result);
 			break;
 		case FS_TYPE_CHAR:
 			bResult = char_write(Node, Buffer, Size, Result);
 			break;
-		case FS_TYPE_PDO:
-			bResult = pdo_write(DEVICE(Node->DeviceId), Buffer, Size, Result);
+		case FS_TYPE_TERMINAL:
+			bResult = tty_write(TERMINAL(Node->Index), Buffer, Size, Result);
+			break;
+		case FS_TYPE_WINSOCK:
+			bResult = ws2_write(Node, Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
@@ -163,9 +169,6 @@ vfs_pwrite(WIN_VNODE *Node, LPCVOID Buffer, DWORD Size, DWORDLONG Offset, DWORD 
 		case FS_TYPE_PIPE:
 		case FS_TYPE_WINSOCK:
 			SetLastError(ERROR_PIPE_CONNECTED);
-			break;
-		case FS_TYPE_PDO:
-			bResult = pdo_write(DEVICE(Node->DeviceId), Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
@@ -211,7 +214,7 @@ vfs_dup2(WIN_VNODE *Node, WIN_VNODE *Result)
 
 	if (!Node->Handle){
 		SetLastError(ERROR_INVALID_HANDLE);
-	}else if (Node == Result){
+	}else if (Node == Result){		/* init.exe */
 		bResult = TRUE;
 	}else if (vfs_F_DUPFD(Node, FALSE, Result)){
 		bResult = vfs_close(&vnCurrent);
@@ -444,9 +447,9 @@ vfs_revoke(WIN_VNODE *Node)
 		case FS_TYPE_PDO:
 			bResult = pdo_revoke(DEVICE(Node->DeviceId));
 			break;
-		case FS_TYPE_MAILSLOT:
-			bResult = mail_revoke(TERMINAL(Node->Index));
-			break;
+//		case FS_TYPE_MAILSLOT:
+//			bResult = pty_revoke(DEVICE(Node->DeviceId), TERMINAL(Node->Index));
+//			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
 	}

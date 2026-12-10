@@ -200,7 +200,7 @@ serial_attach(WIN_DEVICE *Device)
 		case DEV_TYPE_PTY:
 			bResult = config_found("pty", WIN_VCHR, Device);
 			break;
-		case DEV_TYPE_COM:
+		case DEV_TYPE_PCCOM:
 			bResult = config_found("pccom", WIN_VCHR, Device);
 			break;
 		default:
@@ -220,7 +220,7 @@ printer_attach(WIN_DEVICE *Device)
 		case DEV_TYPE_USBPRINT:
 			bResult = config_found("ulpt", WIN_VCHR, Device);
 			break;
-		case DEV_TYPE_LPT:
+		case DEV_TYPE_PCLPT:
 			bResult = config_found("pclpt", WIN_VCHR, Device);
 			break;
 		default:

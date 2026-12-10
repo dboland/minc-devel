@@ -50,9 +50,9 @@
 //#define MAX_ARGBUF			0x40000		/* GNU configure */
 #define MAX_FILESIZE			0xFFFFFFF0000	/* 16 TB minus 64 KB */
 
-/* To add a new Flag (FILE_FLAG_OPEN_NO_BLOCK), we need to
- * re-define the existing constants so the compiler helps
- * us not to use reserved values.
+/* To add a new Flag (FILE_FLAG_OPEN_NO_BLOCK), we re-define
+ * the existing constants so the compiler prevents us from
+ * using reserved values.
  */
 #define FILE_FLAG_WRITE_THROUGH		0x80000000
 #define FILE_FLAG_OVERLAPPED		1073741824	/* 0x40000000 */
@@ -202,6 +202,12 @@ typedef struct _WIN_CAP_CONTROL {
 	ACCESS_ALLOWED_ACE8 Ace[4];
 } WIN_CAP_CONTROL;
 
+#define WIN_P_IREAD	(GENERIC_READ | PROCESS_TERMINATE)
+#define WIN_P_IWRITE	(STANDARD_RIGHTS_REQUIRED | PROCESS_SET_SESSIONID | PROCESS_SET_INFORMATION | PROCESS_VM_WRITE | PROCESS_SET_QUOTA)
+#define WIN_P_IEXEC	(GENERIC_EXECUTE | PROCESS_DUP_HANDLE | PROCESS_VM_OPERATION | PROCESS_SUSPEND_RESUME | PROCESS_CREATE_THREAD | PROCESS_CREATE_PROCESS)
+#define WIN_P_IRWX	(WIN_P_IREAD | WIN_P_IWRITE | WIN_P_IEXEC)
+#define WIN_P_IRX	(WIN_P_IREAD | WIN_P_IEXEC)
+
 /*
  * win_stdlib.c
  */
@@ -210,54 +216,6 @@ typedef struct _WIN_CAP_CONTROL {
 #define WIN_ATEXIT_MAX		32
 
 typedef VOID (*WIN_ATEXITPROC)(VOID);
-
-/*
- * proc_task.c
- */
-
-/* Init, svinit, sh, init.sh, systemd, upstart, openrc all can act as
- * init programs. (Rob Landley, OpenioTSummit, 2017, 1:24:30)
- */
-
-#define WIN_PID_INIT	1
-#define WIN_CHILD_MAX	80
-
-#define WIN_P_IREAD	(GENERIC_READ | PROCESS_TERMINATE)
-#define WIN_P_IWRITE	(STANDARD_RIGHTS_REQUIRED | PROCESS_SET_SESSIONID | PROCESS_SET_INFORMATION | PROCESS_VM_WRITE | PROCESS_SET_QUOTA)
-#define WIN_P_IEXEC	(GENERIC_EXECUTE | PROCESS_DUP_HANDLE | PROCESS_VM_OPERATION | PROCESS_SUSPEND_RESUME | PROCESS_CREATE_THREAD | PROCESS_CREATE_PROCESS)
-#define WIN_P_IRWX	(WIN_P_IREAD | WIN_P_IWRITE | WIN_P_IEXEC)
-#define WIN_P_IRX	(WIN_P_IREAD | WIN_P_IEXEC)
-
-#define WIN_STACKSIZE	0x100000
-
-#define WIN_SIDL	1	/* Process being created by fork. */
-#define WIN_SRUN	2	/* Currently runnable. */
-#define WIN_SSLEEP	3	/* Sleeping on an address. */
-#define WIN_SSTOP	4	/* Process debugging or suspension. */
-#define WIN_SZOMB	5	/* Awaiting collection by parent. */
-#define WIN_SDEAD	6	/* Process is almost a zombie. */
-#define WIN_SONPROC	7	/* Process is currently on a CPU. */
-
-#define STARTF_PS_EXEC	0x00020000
-
-typedef struct _WIN_THREAD_STRUCT {
-	/* these are hardcoded (fork.S) */
-	ULONG raddr;
-	ULONG origin;
-	ULONG size;
-	ULONG source;
-	ULONG offset;
-	ULONG dest;
-	/* these are dynamic */
-	ULONG TaskId;
-	HANDLE Token;
-	HANDLE Handle;
-	DWORD Flags;
-	DWORD ThreadId;
-	DWORD Result;
-} WIN_THREAD_STRUCT;
-
-#define CURRENT	(ULONG)TlsGetValue(__TlsIndex)
 
 /*
  * win_tls.c

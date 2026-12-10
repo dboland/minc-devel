@@ -30,15 +30,15 @@
 
 #include <wincon.h>
 
-#define CON_MODE_INPUT	ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_WINDOW_INPUT | \
-	ENABLE_PROCESSED_INPUT
+#define CON_MODE_INPUT	(ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_WINDOW_INPUT \
+	| ENABLE_PROCESSED_INPUT)
 
 /****************************************************/
 
 DWORD 
 InputMode(DWORD Mode, WIN_TERMIO *Attribs)
 {
-	DWORD dwResult = Mode & ~(CON_MODE_INPUT);
+	DWORD dwResult = Mode & ~CON_MODE_INPUT;
 
 	dwResult |= ENABLE_WINDOW_INPUT;
 	if (Attribs->LFlags & WIN_ECHO){

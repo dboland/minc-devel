@@ -40,6 +40,7 @@ const CHAR *__FSTYPE[] = {
 	"DRIVE", 
 	"PROCESS", 
 	"WINSOCK", 
+	"TERMINAL", 
 	"REGISTRY", 
 	"VOLUME", 
 	"NPF",

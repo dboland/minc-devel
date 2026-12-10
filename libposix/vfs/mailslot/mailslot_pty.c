@@ -33,29 +33,6 @@
 /****************************************************/
 
 BOOL 
-pty_poll(WIN_DEVICE *Device, WIN_POLLFD *Info, DWORD *Result)
-{
-	BOOL bResult = TRUE;
-	SHORT sResult = WIN_POLLERR;
-	SHORT sMask = Info->Events | WIN_POLLIGNORE;
-	DWORD dwSize = 0;
-	DWORD dwCount = 0;
-
-	if (!GetMailslotInfo(Device->Input, NULL, &dwSize, &dwCount, NULL)){
-		bResult = FALSE;
-	}else if (dwSize == MAILSLOT_NO_MESSAGE){
-		sResult = WIN_POLLOUT;
-	}else if (dwSize){
-		sResult = WIN_POLLOUT | WIN_POLLIN;
-	}else{
-		sResult = 0;
-	}
-	if (Info->Result = sMask & sResult){
-		*Result += 1;
-	}
-	return(bResult);
-}
-BOOL 
 pty_read(WIN_DEVICE *Device, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;

@@ -115,11 +115,11 @@
 #define DEV_TYPE_INPUT		(DEV_CLASS_TTY + 4)		/* generic input device */
 #define DEV_TYPE_SCREEN		(DEV_CLASS_TTY + 5)		/* generic output device */
 #define DEV_TYPE_PTY		(DEV_CLASS_TTY + 8)		/* pseudo serial master device */
-#define DEV_TYPE_COM		(DEV_CLASS_TTY + DEV_BUS_ISA)	/* EIA RS232 serial master device */
+#define DEV_TYPE_PCCOM		(DEV_CLASS_TTY + DEV_BUS_ISA)	/* EIA RS232 serial master device */
 
 #define DEV_TYPE_QUEUE		(DEV_CLASS_PRINTER)
 #define DEV_TYPE_USBPRINT	(DEV_CLASS_PRINTER + DEV_BUS_USB)
-#define DEV_TYPE_LPT		(DEV_CLASS_PRINTER + DEV_BUS_ISA)
+#define DEV_TYPE_PCLPT		(DEV_CLASS_PRINTER + DEV_BUS_ISA)
 
 #define DEV_TYPE_WSDISPLAY	(DEV_CLASS_DISPLAY)
 #define DEV_TYPE_VGA		(DEV_CLASS_DISPLAY + DEV_BUS_PCI)

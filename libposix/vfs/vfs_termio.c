@@ -41,6 +41,7 @@ vfs_TIOCGWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 		case FS_TYPE_CHAR:			/* stty.exe */
 			bResult = char_TIOCGWINSZ(Node, WinSize);
 			break;
+		case FS_TYPE_TERMINAL:
 		case FS_TYPE_MAILSLOT:
 			*WinSize = __Terminals[Node->Index].WinSize;
 			bResult = TRUE;
@@ -59,6 +60,7 @@ vfs_TIOCSWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 		case FS_TYPE_CHAR:
 			bResult = char_TIOCSWINSZ(Node, WinSize);
 			break;
+		case FS_TYPE_TERMINAL:
 		case FS_TYPE_MAILSLOT:
 			__Terminals[Node->Index].WinSize = *WinSize;
 			bResult = TRUE;
@@ -76,6 +78,7 @@ vfs_TIOCGETA(WIN_VNODE *Node, WIN_TERMIO *Attribs)
 	switch (Node->FSType){
 		case FS_TYPE_CHAR:
 		case FS_TYPE_MAILSLOT:
+		case FS_TYPE_TERMINAL:
 			bResult = TRUE;
 			break;
 		default:
@@ -124,6 +127,7 @@ vfs_TIOCSETA(WIN_VNODE *Node, WIN_TERMIO *Attribs, BOOL Flush, BOOL Drain)
 			bResult = char_TIOCSETA(Node, Attribs);
 			break;
 		case FS_TYPE_MAILSLOT:
+		case FS_TYPE_TERMINAL:
 			bResult = TRUE;
 			break;
 		default:
@@ -141,13 +145,13 @@ vfs_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task)
 
 	switch (Node->FSType){
 		case FS_TYPE_CHAR:
-			bResult = char_TIOCSCTTY(DEVICE(Node->DeviceId), Task, TERMINAL(Node->Index));
+			bResult = char_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId), Task);
 			break;
 		case FS_TYPE_PDO:
 			bResult = pdo_TIOCSCTTY(DEVICE(Node->DeviceId), Task);
 			break;
 		case FS_TYPE_MAILSLOT:
-			bResult = mail_TIOCSCTTY(DEVICE(Node->DeviceId), Task, TERMINAL(Node->Index));
+			bResult = mail_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId), Task);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -179,6 +183,7 @@ vfs_TIOCGPGRP(WIN_VNODE *Node, UINT *Result)
 	switch (Node->FSType){
 		case FS_TYPE_CHAR:
 		case FS_TYPE_MAILSLOT:
+		case FS_TYPE_TERMINAL:
 			*Result = __Terminals[Node->Index].GroupId;
 			bResult = TRUE;
 			break;
@@ -195,6 +200,7 @@ vfs_TIOCSPGRP(WIN_VNODE *Node, UINT GroupId)
 	switch (Node->FSType){
 		case FS_TYPE_CHAR:
 		case FS_TYPE_MAILSLOT:
+		case FS_TYPE_TERMINAL:
 			__Terminals[Node->Index].GroupId = GroupId;
 			bResult = TRUE;
 			break;

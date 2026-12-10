@@ -99,8 +99,3 @@
 #define GRP_GETGRNAM		4
 #define GRP_GETGRGID		5
 #define GRP_GETGROUPLIST	6
-
-#define USER_LOOKUP	3
-#define USER_NAMEI	4
-
-#define NAMEI_TTY		0

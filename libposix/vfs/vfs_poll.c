@@ -36,11 +36,11 @@ DWORD
 PollGetObjects(WIN_VNODE *Nodes[], HANDLE Result[])
 {
 	DWORD dwResult = 0;
-	WIN_VNODE *pNode;
+	WIN_VNODE *pvNode;
 
 	Result[dwResult++] = __Interrupt;
-	while (pNode = *Nodes++){
-		Result[dwResult++] = pNode->Event;
+	while (pvNode = *Nodes++){
+		Result[dwResult++] = pvNode->Event;
 	}
 	return(dwResult);
 }
@@ -56,11 +56,8 @@ PollNode(WIN_VNODE *Node, WIN_POLLFD *Info, DWORD *Result)
 		case FS_TYPE_PIPE:
 			bResult = pipe_poll(Node, Info, Result);
 			break;
-//		case FS_TYPE_PDO:
-//			bResult = pdo_poll(DEVICE(Node->DeviceId), Info, Result);
-//			break;
 		case FS_TYPE_MAILSLOT:
-			bResult = mail_poll(Node, Info, Result);
+			bResult = mail_poll(DEVICE(Node->DeviceId), Info, Result);
 			break;
 		case FS_TYPE_DISK:
 			bResult = disk_poll(Node->Handle, Info, Result);
@@ -88,7 +85,7 @@ PollNoWait(WIN_VNODE *Nodes[], WIN_POLLFD *Info[], DWORD *Result)
 	return(TRUE);
 }
 BOOL 
-PollWait(WIN_TASK *Task, WIN_VNODE *Nodes[], DWORD *TimeOut)
+PollWait(WIN_VNODE *Nodes[], DWORD *TimeOut)
 {
 	BOOL bResult = FALSE;
 	DWORD dwStatus = 0;
@@ -129,7 +126,7 @@ vfs_poll(WIN_TASK *Task, WIN_VNODE *Nodes[], WIN_POLLFD *Info[], DWORD *TimeOut,
 			bResult = TRUE;
 		}else if (!*TimeOut){
 			bResult = TRUE;
-		}else if (!PollWait(Task, Nodes, TimeOut)){
+		}else if (!PollWait(Nodes, TimeOut)){
 			break;
 		}else if (proc_poll(Task)){
 			break;

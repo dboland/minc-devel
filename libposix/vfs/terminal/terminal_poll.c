@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2016 Daniel Boland <dboland@xs4all.nl>.
+ * Copyright (c) 2026 Daniel Boland <dboland@xs4all.nl>.
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -33,15 +33,27 @@
 /****************************************************/
 
 BOOL 
-object_close(WIN_VNODE *Node)
+tty_poll(WIN_TTY *Terminal, WIN_POLLFD *Info, DWORD *Result)
 {
-	BOOL bResult = FALSE;
+	BOOL bResult = TRUE;
+	SHORT sResult = WIN_POLLERR;
+	SHORT sMask = Info->Events | WIN_POLLIGNORE;
+	DWORD dwSize = 0;
+	DWORD dwCount = 0;
 
-	if (!CloseHandle(Node->Object)){
-		WIN_ERR("pdo_close(%d): %s\n", Node->Object, win_strerror(GetLastError()));
+	if (*__Input || __Clipboard){		/* nano.exe */
+		sResult = WIN_POLLIN;
+	}else if (!GetMailslotInfo(Terminal->Input, NULL, &dwSize, &dwCount, NULL)){
+		bResult = FALSE;
+	}else if (dwSize == MAILSLOT_NO_MESSAGE){
+		sResult = WIN_POLLOUT;
+	}else if (dwSize){
+		sResult = WIN_POLLOUT | WIN_POLLIN;
 	}else{
-		ZeroMemory(Node, sizeof(WIN_VNODE));
-		bResult = TRUE;
+		sResult = 0;
+	}
+	if (Info->Result = sMask & sResult){
+		*Result += 1;
 	}
 	return(bResult);
 }

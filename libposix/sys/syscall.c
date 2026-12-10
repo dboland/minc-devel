@@ -612,7 +612,7 @@ __exit(WIN_TASK *Task, int status)
 	Task->Status |= (status * 0x100);
 	Task->Flags |= WIN_PS_EXITING;
 	if (Task->Flags & WIN_PS_CONTROLT){
-		term_revoke(TERMINAL(Task->TerminalId));
+		tty_revoke(TERMINAL(Task->TerminalId));
 	}
 	proc_exit(status);
 }

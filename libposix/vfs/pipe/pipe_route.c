@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Daniel Boland <dboland@xs4all.nl>.
+ * Copyright (c) 2016 Daniel Boland <dboland@xs4all.nl>.
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -30,56 +30,76 @@
 
 #include <winbase.h>
 
+#define WIN_RTM_GET		4
+
+typedef struct _WIN_MSGPEEK {
+	USHORT Size;
+	UCHAR Version;
+	UCHAR Type;
+	USHORT Offset;
+	USHORT Index;
+	USHORT TableId;
+} WIN_MSGPEEK;
+
+static const char *__MESSAGE[] = {
+	"RTM_UNKNOWN",
+	"RTM_ADD",
+	"RTM_DELETE",
+	"RTM_CHANGE",
+	"RTM_GET",
+	"RTM_LOSING",
+	"RTM_REDIRECT",
+	"RTM_MISS",
+	"RTM_LOCK",
+	"RTM_RESOLVE",
+	"RTM_NEWADDR",
+	"RTM_DELADDR"
+};
+
 /****************************************************/
 
 BOOL 
-mail_read(WIN_TASK *Task, WIN_VNODE *Node, LPSTR Buffer, DWORD Size, DWORD *Result)
+route_socket(INT Family, INT Type, INT Protocol, WIN_VNODE *Result)
 {
 	BOOL bResult = FALSE;
+	WCHAR szName[MAX_GUID];
+	DWORD dwAttribs = PIPE_TYPE_BYTE | PIPE_READMODE_BYTE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:
-			bResult = tty_read(Task, TERMINAL(Node->Index), Buffer, Size, Result);
-			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_read(DEVICE(Node->DeviceId), Buffer, Size, Result);
-			break;
-		default:
-			SetLastError(ERROR_BAD_DEVICE);
+	if (Type == SOCK_DGRAM){
+		dwAttribs = PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE;
 	}
-	return(bResult);
+	if (PipeCreateFile(VfsCreateName(szName), dwAttribs, __PipeEvent, Result)){
+		Result->FSType = FS_TYPE_PIPE;
+		Result->DeviceType = DEV_TYPE_ROUTE;
+		Result->DeviceId = DEV_TYPE_ROUTE;
+		bResult = TRUE;
+	}
+	return(TRUE);
 }
 BOOL 
-mail_write(WIN_VNODE *Node, LPCSTR Buffer, DWORD Size, DWORD *Result)
+route_read(WIN_DEVICE *Device, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
-	BOOL bResult = FALSE;
-
-	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:
-			bResult = tty_write(TERMINAL(Node->Index), Buffer, Size, Result);
-			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_write(DEVICE(Node->DeviceId), Buffer, Size, Result);
-			break;
-		default:
-			SetLastError(ERROR_BAD_DEVICE);
-	}
-	return(bResult);
+	SetLastError(ERROR_NOT_SUPPORTED);
+	*Result = 0;
+	return(FALSE);
 }
 BOOL 
-mail_revoke(WIN_TTY *Terminal)
+route_write(WIN_DEVICE *Device, LPCSTR Buffer, DWORD Size, DWORD *Result)
 {
+	WIN_MSGPEEK *Message = (WIN_MSGPEEK *)Buffer;
+	DWORD dwResult = Size;
 	BOOL bResult = FALSE;
 
-	switch (Terminal->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = TRUE;
-			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_revoke(DEVICE(Terminal->DeviceId), Terminal);
-			break;
-		default:
-			SetLastError(ERROR_BAD_DEVICE);
+//__PRINTF("route_write(%s): Size(%d) Offset(%d) Index(%d) TableId(%d)\n", 
+//	__Message[Message->Type], Message->Size, Message->Offset, Message->Index, Message->TableId)
+	if (Message->Type == WIN_RTM_GET){
+		dwResult = 0;
 	}
+	if (Message->Size == Message->Offset){
+		SetLastError(ERROR_BAD_ARGUMENTS);
+	}else{
+		SetLastError(ERROR_NOT_SUPPORTED);
+	}
+	*Result = dwResult;
 	return(bResult);
 }

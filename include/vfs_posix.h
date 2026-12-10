@@ -145,7 +145,8 @@ BOOL vfs_ktrace_CLEAR(WIN_TASK *Task);
 /* vfs_filio.c */
 
 BOOL vfs_FIONREAD(WIN_VNODE *Node, ULONG *Result);
-BOOL vfs_FIONBIO(WIN_VNODE *Node, DWORD Attribs);
+BOOL vfs_FIONBIO(WIN_VNODE *Node, ULONG Attribs);
+BOOL vfs_FIOASYNC(WIN_VNODE *Node, ULONG Attribs);
 
 /* vfs_namei.c */
 
@@ -252,9 +253,9 @@ VOID char_init(VOID);
 UINT ws2_nametoindex(LPCSTR Name);
 UINT ws2_indextoname(DWORD Index, LPSTR Result);
 
-/* mailslot.c */
+/* terminal.c */
 
-BOOL mail_revoke(WIN_TTY *Terminal);
+BOOL tty_revoke(WIN_TTY *Terminal);
 
 /* volume.c */
 

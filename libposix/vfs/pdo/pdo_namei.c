@@ -30,6 +30,11 @@
 
 #include <ddk/ntifs.h>		/* Installable File System */
 
+/* Field 1: Bus type
+ * Field 2: Device type (Hardware ID)
+ * Field 3: Unit (Instance number)
+ */
+
 /************************************************************/
 
 VOID 
@@ -176,20 +181,21 @@ pdo_namei(WIN_NAMEIDATA *Result, LPCWSTR Src, LPWSTR ClassId)
 	LPWSTR pszDest = win_wcpcpy(Result->Resolved, DRIVER_ROOT);
 	LPWSTR pszBase = pszDest;
 	WCHAR C;
+	LONG lDepth = 0;
 
-	while (C = *Src){
-		Src++;
+	while (C = *Src++){
 		if (C == '#'){
+			lDepth++;
 			pszBase = pszDest;
-			C = '\\';
+			if (lDepth < 3){	/* Vista */
+				C = '\\';
+			}
 		}
 		*pszDest++ = C;
 	}
 	*pszDest = 0;
 	*pszBase++ = 0;
-	/* GUID of attached device
-	 */
-	win_wcslcpy(ClassId, pszBase, MAX_GUID);
+	win_wcslcpy(ClassId, pszBase, MAX_GUID);	/* hardware interface class */
 	return(Result);
 }
 BOOL 
@@ -206,7 +212,7 @@ pdo_lookup(WIN_CFDATA *Config, DWORD Flags, WIN_CFDRIVER *Driver)
 	ZeroMemory(Driver, sizeof(WIN_CFDRIVER));
 	if (reg_open(pdo_namei(&wPath, Config->DosPath, Driver->ClassId), &wFlags, &vNode)){
 
-		/* Device Class ("Components" in msinfo32.exe)
+		/* Object Class ("Components" in msinfo32.exe)
 		 */
 		if (reg_read(&vNode, L"ClassGUID", szClass, MAX_GUID, &dwSize)){
 			PDOLookupClass(szClass, Driver->Class);
@@ -222,9 +228,9 @@ pdo_lookup(WIN_CFDATA *Config, DWORD Flags, WIN_CFDRIVER *Driver)
 			win_wcscpy(win_wcpcpy(Driver->Location, Driver->Service), L".sys");
 		}
 		if (reg_read(&vNode, L"FriendlyName", szText, MAX_TEXT, &dwSize)){
-			win_wcscpy(Driver->Comment, szText);
+			win_wcslcpy(Driver->Comment, szText, MAX_COMMENT);
 		}else if (reg_read(&vNode, L"DeviceDesc", szText, MAX_TEXT, &dwSize)){
-			win_wcscpy(Driver->Comment, szText);
+			win_wcslcpy(Driver->Comment, szText, MAX_COMMENT);
 		}
 		bResult = reg_close(&vNode);
 

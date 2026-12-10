@@ -47,8 +47,13 @@ char_FIONREAD(WIN_VNODE *Node, ULONG *Result)
 	return(TRUE);
 }
 BOOL 
-char_FIONBIO(WIN_VNODE *Node, DWORD Attribs)
+char_FIONBIO(WIN_VNODE *Node, ULONG Attribs)
 {
 	Node->Attribs = Attribs;
+	return(TRUE);
+}
+BOOL 
+char_FIOASYNC(WIN_VNODE *Node, ULONG Attribs)
+{
 	return(TRUE);
 }

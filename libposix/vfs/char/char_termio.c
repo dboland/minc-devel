@@ -38,7 +38,7 @@ char_TIOCGWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:
+		case DEV_TYPE_PTY:
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
 			break;
@@ -56,7 +56,7 @@ char_TIOCSWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:
+		case DEV_TYPE_PTY:
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
 			break;
@@ -74,7 +74,7 @@ char_TIOCSETA(WIN_VNODE *Node, WIN_TERMIO *Attribs)
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:
+		case DEV_TYPE_PTY:
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCSETA(TERMINAL(Node->Index), Attribs);
 			break;
@@ -95,12 +95,15 @@ char_TIOCFLUSH(WIN_VNODE *Node)
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:
+		case DEV_TYPE_PTY:
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCFLUSH(TERMINAL(Node->Index));
 			break;
 		case DEV_TYPE_INPUT:
 			bResult = FlushConsoleInputBuffer(Node->Handle);
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = TRUE;
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -113,12 +116,15 @@ char_TIOCDRAIN(WIN_VNODE *Node)
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:
+		case DEV_TYPE_PTY:
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCDRAIN(TERMINAL(Node->Index));
 			break;
 		case DEV_TYPE_SCREEN:
 			bResult = TRUE;		/* CONOUT$ not buffered */
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = TRUE;
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -126,16 +132,17 @@ char_TIOCDRAIN(WIN_VNODE *Node)
 	return(bResult);
 }
 BOOL 
-char_TIOCSCTTY(WIN_DEVICE *Device, WIN_TASK *Task, WIN_TTY *Terminal)
+char_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
 {
 	BOOL bResult = FALSE;
 
 	switch (Device->DeviceType){
 		case DEV_TYPE_CONSOLE:
+			Terminal->GroupId = Task->GroupId;	/* ksh.exe */
 			bResult = TRUE;
 			break;
 		case DEV_TYPE_PTY:
-			bResult = con_TIOCSCTTY(Device, Task, Terminal);
+			bResult = con_TIOCSCTTY(Terminal, Device, Task);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);

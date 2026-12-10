@@ -53,7 +53,7 @@ vfs_FIONREAD(WIN_VNODE *Node, ULONG *Result)
 	return(bResult);
 }
 BOOL 
-vfs_FIONBIO(WIN_VNODE *Node, DWORD Attribs)
+vfs_FIONBIO(WIN_VNODE *Node, ULONG Attribs)
 {
 	BOOL bResult = FALSE;
 
@@ -66,6 +66,20 @@ vfs_FIONBIO(WIN_VNODE *Node, DWORD Attribs)
 			break;
 		case FS_TYPE_PIPE:
 			bResult = pipe_FIONBIO(Node, Attribs);
+			break;
+		default:
+			SetLastError(ERROR_BAD_FILE_TYPE);
+	}
+	return(bResult);
+}
+BOOL 
+vfs_FIOASYNC(WIN_VNODE *Node, ULONG Attribs)
+{
+	BOOL bResult = FALSE;
+
+	switch (Node->FSType){
+		case FS_TYPE_CHAR:
+			bResult = char_FIOASYNC(Node, Attribs);
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);

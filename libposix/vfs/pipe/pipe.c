@@ -32,6 +32,7 @@
 #include "pipe_filio.c"
 #include "fifo/fifo.c"
 #include "socket/socket.c"
+#include "pipe_route.c"
 #include "pipe_namei.c"
 #include "pipe_poll.c"
 #include "pipe_unistd.c"

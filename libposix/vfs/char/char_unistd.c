@@ -45,10 +45,10 @@ char_close(WIN_VNODE *Node)
 		case DEV_TYPE_SCREEN:
 			bResult = file_close(Node);
 			break;
-		case DEV_TYPE_TTY:
+		case DEV_TYPE_PCCOM:
+		case DEV_TYPE_PTY:
 		case DEV_TYPE_CONSOLE:
-			ZeroMemory(Node, sizeof(WIN_VNODE));
-			bResult = TRUE;
+			bResult = pdo_close(Node);
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);
@@ -61,7 +61,7 @@ char_read(WIN_TASK *Task, WIN_VNODE *Node, LPSTR Buffer, LONG Size, DWORD *Resul
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:
+		case DEV_TYPE_PTY:
 		case DEV_TYPE_CONSOLE:
 			bResult = con_read(Task, TERMINAL(Node->Index), Buffer, Size, Result);
 			break;
@@ -70,6 +70,9 @@ char_read(WIN_TASK *Task, WIN_VNODE *Node, LPSTR Buffer, LONG Size, DWORD *Resul
 			break;
 		case DEV_TYPE_NULL:
 			bResult = ReadFile(Node->Handle, Buffer, Size, Result, NULL);
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = pccom_read(TERMINAL(Node->Index), Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);
@@ -82,7 +85,7 @@ char_write(WIN_VNODE *Node, LPCSTR Buffer, DWORD Size, DWORD *Result)
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:
+		case DEV_TYPE_PTY:
 		case DEV_TYPE_CONSOLE:
 			bResult = con_write(TERMINAL(Node->Index), Buffer, Size, Result);
 			break;
@@ -91,6 +94,9 @@ char_write(WIN_VNODE *Node, LPCSTR Buffer, DWORD Size, DWORD *Result)
 			break;
 		case DEV_TYPE_NULL:
 			bResult = WriteFile(Node->Handle, Buffer, Size, Result, NULL);
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = pccom_write(TERMINAL(Node->Index), Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);
@@ -103,7 +109,7 @@ char_fsync(WIN_VNODE *Node)
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_TTY:		/* less.exe */
+		case DEV_TYPE_PTY:		/* less.exe */
 		case DEV_TYPE_CONSOLE:
 			bResult = con_fsync(TERMINAL(Node->Index));
 			break;
@@ -120,6 +126,11 @@ char_revoke(WIN_TTY *Terminal)
 {
 	BOOL bResult = FALSE;
 
+	/* When shutting down, the halt program tries to revoke the 
+	 * console. This puts init in panic mode, trying to reclaim 
+	 * it, leaving the two of them fighting over it. The console is 
+	 * owned by init. Basta.
+	 */
 	switch (Terminal->DeviceType){
 		case DEV_TYPE_CONSOLE:
 			bResult = TRUE;

@@ -44,10 +44,12 @@ WIN_TERMIO __TTYDefaults = {WIN_TTYDEF_IFLAG, WIN_TTYDEF_OFLAG, WIN_TTYDEF_CFLAG
 BOOL 
 tty_open(WIN_TTY *Terminal, WIN_FLAGS *Flags, WIN_VNODE *Result)
 {
-//	Result->DeviceId = Terminal->DeviceId;
+	Result->DeviceType = Terminal->DeviceType;
+	Result->DeviceId = Terminal->DeviceId;
 	Result->Index = Terminal->Index;
 	Result->Event = Terminal->Event;
 	Result->FSType = Terminal->FSType;
+//vfs_ktrace(L"tty_open", STRUCT_VNODE, Result);
 	return(TRUE);
 }
 WIN_TTY * 

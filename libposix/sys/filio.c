@@ -49,12 +49,26 @@ int
 file_FIONBIO(WIN_VNODE *Node, int *mode)
 {
 	int result = 0;
-	DWORD dwAttribs = Node->Attribs & ~FILE_FLAG_OVERLAPPED;
+	ULONG ulAttribs = Node->Attribs & ~FILE_FLAG_OPEN_NO_BLOCK;
 
 	if (*mode){
-		dwAttribs |= FILE_FLAG_OVERLAPPED;
+		ulAttribs |= FILE_FLAG_OPEN_NO_BLOCK;
 	}
-	if (!vfs_FIONBIO(Node, dwAttribs)){
+	if (!vfs_FIONBIO(Node, ulAttribs)){
+		result -= errno_posix(GetLastError());
+	}
+	return(result);
+}
+int 
+file_FIOASYNC(WIN_VNODE *Node, int *mode)
+{
+	int result = 0;
+	ULONG ulAttribs = Node->Attribs & ~FILE_FLAG_OVERLAPPED;
+
+	if (*mode){
+		ulAttribs |= FILE_FLAG_OVERLAPPED;
+	}
+	if (!vfs_FIOASYNC(Node, ulAttribs)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -70,10 +84,13 @@ file_ioctl(WIN_TASK *Task, int fd, unsigned long request, va_list args)
 
 	switch (request){
 		case FIONBIO:
-			result = file_FIONBIO(pvNode, va_arg(args, int *));
+			result = file_FIONBIO(pvNode, va_arg(args, unsigned int *));
 			break;
 		case FIONREAD:
-			result = file_FIONREAD(pvNode, va_arg(args, int *));
+			result = file_FIONREAD(pvNode, va_arg(args, unsigned int *));
+			break;
+		case FIOASYNC:
+			result = file_FIOASYNC(pvNode, va_arg(args, unsigned int *));
 			break;
 		case FIOCLEX:			/* python.exe */
 			pvNode->CloseExec = TRUE;

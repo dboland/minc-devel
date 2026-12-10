@@ -29,6 +29,7 @@
  */
 
 #include <sys/termios.h>
+#include <sys/tty.h>
 
 /****************************************************/
 
@@ -150,18 +151,17 @@ int
 term_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task)
 {
 	int result = 0;
-	WIN_DEVICE *pwDevice;
+	WIN_TTY *pwTerminal;
 
 	if (Task->Flags & WIN_PS_CONTROLT){
 		result = -EPERM;
 	}else if (!vfs_TIOCSCTTY(Node, Task)){
 		result -= errno_posix(GetLastError());
 	}else{
-		pwDevice = DEVICE(Node->DeviceId);
-		Node->Index = pwDevice->Index;
-		Node->Event = pwDevice->Event;
-		Node->FSType = pwDevice->FSType;
-		Node->DeviceType = DEV_TYPE_TTY;
+		pwTerminal = TERMINAL(Task->TerminalId);
+		Node->Index = pwTerminal->Index;
+		Node->Event = pwTerminal->Event;
+		Node->FSType = pwTerminal->FSType;
 	}
 	return(result);
 }

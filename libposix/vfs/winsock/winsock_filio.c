@@ -37,10 +37,10 @@ ws2_FIONREAD(SOCKET Socket, ULONG *Result)
 {
 	BOOL bResult = FALSE;
 
-	if (SOCKET_ERROR != ioctlsocket(Socket, FIONREAD, Result)){
-		bResult = TRUE;
-	}else{
+	if (SOCKET_ERROR == ioctlsocket(Socket, FIONREAD, Result)){
 		WIN_ERR("ioctlsocket(FIONREAD): %s\n", win_strerror(WSAGetLastError()));
+	}else{
+		bResult = TRUE;
 	}
 	return(bResult);
 }
@@ -55,7 +55,7 @@ ws2_FIONBIO(WIN_VNODE *Node, ULONG Attribs)
 	 * errors like WSAECONNREFUSED, WSAENETUNREACH, WSAETIMEDOUT, and turns
 	 * them into the generic ERROR_UNEXP_NET_ERR with WriteFile().
 	 */
-	if (Attribs & FILE_FLAG_OVERLAPPED){
+	if (Attribs & FILE_FLAG_OPEN_NO_BLOCK){
 		lEvents = FD_ALL_EVENTS;
 		hEvent = Node->Event;
 	}

@@ -45,26 +45,30 @@ ws2_close(WIN_VNODE *Node)
 	}else if (!WSACloseEvent(Node->Event)){
 		WIN_ERR("WSACloseEvent(%d): %s\n", Node->Event, win_strerror(WSAGetLastError()));
 	}else if (SOCKET_ERROR != closesocket(Node->Socket)){
+		ZeroMemory(Node, sizeof(WIN_VNODE));
 		bResult = TRUE;
 	}
-	ZeroMemory(Node, sizeof(WIN_VNODE));
 	return(bResult);
 }
 BOOL 
 ws2_read(WIN_TASK *Task, WIN_VNODE *Node, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
-	WIN_POLLFD fdInfo = {Node->FileId, WIN_POLLIN | WIN_POLLHUP | WIN_POLLRDBAND, 0};
-	DWORD dwResult = 0;
+	OVERLAPPED ovl = {0, 0, 0, 0, Node->Event};
 
-	while (!bResult){
-		if (!ws2_poll(Node, &fdInfo, &dwResult)){
-			break;
-		}else if (dwResult){
-			bResult = sock_read(Task, Node, Buffer, Size, Result);
-		}else if (!sock_select(Task, Node, INFINITE)){
-			break;
-		}
+	if (ReadFile(Node->Handle, Buffer, Size, Result, &ovl)){
+		bResult = TRUE;
+	}
+	return(bResult);
+}
+BOOL 
+ws2_write(WIN_VNODE *Node, LPCSTR Buffer, DWORD Size, DWORD *Result)
+{
+	BOOL bResult = FALSE;
+	OVERLAPPED ovl = {0, 0, 0, 0, Node->Event};
+
+	if (WriteFile(Node->Handle, Buffer, Size, Result, &ovl)){
+		bResult = TRUE;
 	}
 	return(bResult);
 }

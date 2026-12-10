@@ -43,6 +43,7 @@ typedef enum _WIN_FS_TYPE {
 	FS_TYPE_DRIVE,
 	FS_TYPE_PROCESS,
 	FS_TYPE_WINSOCK,
+	FS_TYPE_TERMINAL,
 	FS_TYPE_REGISTRY,
 	FS_TYPE_VOLUME,
 	FS_TYPE_NPF,
@@ -511,6 +512,42 @@ typedef struct _WIN_RUSAGE {
  * proc_task.c
  */
 
+/* Init, svinit, sh, init.sh, systemd, upstart, openrc all can act as
+ * init programs. (Rob Landley, OpenioTSummit, 2017, 1:24:30)
+ */
+
+#define WIN_PID_INIT	1
+#define WIN_CHILD_MAX	80
+
+#define WIN_STACKSIZE	0x100000
+
+#define WIN_SIDL	1	/* Process being created by fork. */
+#define WIN_SRUN	2	/* Currently runnable. */
+#define WIN_SSLEEP	3	/* Sleeping on an address. */
+#define WIN_SSTOP	4	/* Process debugging or suspension. */
+#define WIN_SZOMB	5	/* Awaiting collection by parent. */
+#define WIN_SDEAD	6	/* Process is almost a zombie. */
+#define WIN_SONPROC	7	/* Process is currently on a CPU. */
+
+#define STARTF_PS_EXEC	0x00020000
+
+typedef struct _WIN_THREAD_STRUCT {
+	/* these are hardcoded (fork.S) */
+	ULONG raddr;
+	ULONG origin;
+	ULONG size;
+	ULONG source;
+	ULONG offset;
+	ULONG dest;
+	/* these are dynamic */
+	ULONG TaskId;
+	HANDLE Token;
+	HANDLE Handle;
+	DWORD Flags;
+	DWORD ThreadId;
+	DWORD Result;
+} WIN_THREAD_STRUCT;
+
 typedef struct _WIN_TASK {
 	HANDLE Handle;
 	DWORD ThreadId;
@@ -557,6 +594,8 @@ typedef struct _WIN_TASK {
 	WIN_ATEXITPROC AtExit[WIN_ATEXIT_MAX];
 	WIN_SIGACTION Action[WIN_NSIG];
 } WIN_TASK;
+
+#define CURRENT	(ULONG)TlsGetValue(__TlsIndex)
 
 /*
  * vfs_poll.c

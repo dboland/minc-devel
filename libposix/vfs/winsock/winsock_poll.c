@@ -84,8 +84,8 @@ ws2_poll(WIN_VNODE *Node, WIN_POLLFD *Info, DWORD *Result)
 	 * On the other hand, some softwares leave the socket blocking, but
 	 * select() or poll() anyway (wget.exe).
 	 */
-	if (!(dwAttribs & FILE_FLAG_OVERLAPPED)){		/* wget.exe */
-		bResult = ws2_FIONBIO(Node, dwAttribs | FILE_FLAG_OVERLAPPED);
+	if (!(dwAttribs & FILE_FLAG_OPEN_NO_BLOCK)){		/* wget.exe */
+		bResult = ws2_FIONBIO(Node, dwAttribs | FILE_FLAG_OPEN_NO_BLOCK);
 		sResult = 0;
 	}else if (SOCKET_ERROR == WSAEnumNetworkEvents(Node->Socket, Node->Event, &nwEvents)){
 		bResult = FALSE;

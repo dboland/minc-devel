@@ -58,7 +58,7 @@ mail_PTMGET(WIN_DEVICE *Device, WIN_TTY *Terminal, WIN_PTMGET *Result)
 	return(bResult);
 }
 BOOL 
-mail_TIOCSCTTY(WIN_DEVICE *Device, WIN_TASK *Task, WIN_TTY *Terminal)
+mail_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
 {
 	BOOL bResult = FALSE;
 	HANDLE hResult = NULL;
@@ -75,7 +75,7 @@ mail_TIOCSCTTY(WIN_DEVICE *Device, WIN_TASK *Task, WIN_TTY *Terminal)
 		Terminal->Input = hResult;
 		Terminal->Output = Device->Output;
 		Terminal->Event = Device->Event;
-		Terminal->FSType = FS_TYPE_MAILSLOT;
+		Terminal->FSType = FS_TYPE_TERMINAL;
 		Device->Output = MailOpenFile(szPath, &sa);
 		Terminal->SessionId = Task->SessionId;
 		Terminal->GroupId = Task->GroupId;
