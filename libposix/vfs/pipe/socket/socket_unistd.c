@@ -77,7 +77,7 @@ sock_write(WIN_VNODE *Node, LPCSTR Buffer, DWORD Size, DWORD *Result)
 	 * of bytes to write to the size of the pipe buffer, without
 	 * having to put the pipe in PIPE_NOWAIT mode (rsync.exe).
 	 */
-	if (Node->Attribs & FILE_FLAG_OVERLAPPED){
+	if (Node->Attribs & FILE_FLAG_OPEN_NO_BLOCK){
 		if (dwSize > WIN_PIPE_BUF){
 			dwSize = WIN_PIPE_BUF;
 		}

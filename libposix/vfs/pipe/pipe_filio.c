@@ -51,7 +51,7 @@ pipe_FIONBIO(WIN_VNODE *Node, ULONG Attribs)
 	BOOL bResult = FALSE;
 	ULONG ulMode = PIPE_WAIT;
 
-	if (Attribs & FILE_FLAG_OVERLAPPED){   		/* perl.exe (Configure) */
+	if (Attribs & FILE_FLAG_OPEN_NO_BLOCK){		/* perl.exe (Configure) */
 		ulMode = PIPE_NOWAIT;
 	}
 	if (SetNamedPipeHandleState(Node->Handle, &ulMode, NULL, NULL)){

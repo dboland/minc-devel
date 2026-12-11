@@ -112,7 +112,7 @@ drives, use the **mkent** program to generate the file system table
 
 Windows NT Hardlinks are POSIX compatible. However, if you use 
 programs like the Windows Explorer, when it encounters NT's hardlinks, 
-it just doubles the space on disk and could thereby rob you of knowing 
+it just doubles the space on disk and could thereby deprive you of knowing 
 how much disk space is actually free. OpenBSD itself uses them sparsely, 
 but programs like Git use them a lot.
 

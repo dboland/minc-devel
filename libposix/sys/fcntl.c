@@ -54,7 +54,7 @@ flags_win(WIN_FLAGS *Result, int flags)
 		Result->CloseExec = TRUE;
 	}
 //	if (flags & O_NONBLOCK){	/* GNU tar.exe */
-//		Result->Attribs |= FILE_FLAG_OVERLAPPED;
+//		Result->Attribs |= FILE_FLAG_OPEN_NO_BLOCK;
 //	}
 	if (flags & O_CREAT){
 		if (flags & O_EXCL){
