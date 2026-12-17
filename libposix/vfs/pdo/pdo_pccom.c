@@ -47,38 +47,14 @@ pccom_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
 	hResult = CreateFileW(win_wcscat(szPath, Device->DosPath), amAccess, 0, 
 		&sa, OPEN_EXISTING, 0, NULL);
 	if (hResult != INVALID_HANDLE_VALUE){
-		Terminal->Input = hResult;
-		Terminal->Output = hResult;
-		Terminal->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
-		Terminal->FSType = FS_TYPE_CHAR;
-//		Device->FSType = FS_TYPE_CHAR;
+		Device->Input = hResult;
+		Device->Output = hResult;
+		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
 		Task->Flags |= WIN_PS_CONTROLT;
 		Task->TerminalId = Terminal->Index;
 		bResult = TRUE;
 	}else{
 		WIN_ERR("pccom_TIOCSCTTY(%ls): %s\n", szPath, win_strerror(GetLastError()));
-	}
-	return(bResult);
-}
-BOOL 
-pccom_read(WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
-{
-	BOOL bResult = FALSE;
-	OVERLAPPED ovl = {0, 0, 0, 0, Terminal->Event};
-
-	if (ReadFile(Terminal->Input, Buffer, Size, Result, &ovl)){
-		bResult = TRUE;
-	}
-	return(bResult);
-}
-BOOL 
-pccom_write(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size, DWORD *Result)
-{
-	BOOL bResult = TRUE;
-	OVERLAPPED ovl = {0, 0, 0, 0, Terminal->Event};
-
-	if (WriteFile(Terminal->Output, Buffer, Size, Result, &ovl)){
-		bResult = TRUE;
 	}
 	return(bResult);
 }

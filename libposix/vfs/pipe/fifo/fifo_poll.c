@@ -35,12 +35,12 @@
 SHORT 
 FifoPollError(HANDLE Handle, DWORD Error)
 {
-	SHORT sResult = WIN_POLLERR;
+	SHORT sResult = BSD_POLLERR;
 
 	if (Error == ERROR_BROKEN_PIPE){
-		sResult = WIN_POLLHUP;
+		sResult = BSD_POLLHUP;
 	}else if (Error == ERROR_ACCESS_DENIED){	/* polling write end (git.exe) */
-		sResult = WIN_POLLOUT;
+		sResult = BSD_POLLOUT;
 	}else{
 		WIN_ERR("FifoPollError(%d): %s\n", Handle, win_strerror(Error));
 	}
@@ -50,18 +50,18 @@ FifoPollError(HANDLE Handle, DWORD Error)
 /****************************************************/
 
 BOOL 
-fifo_poll(WIN_VNODE *Node, WIN_POLLFD *Info, DWORD *Result)
+fifo_poll(WIN_VNODE *Node, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = TRUE;
 	DWORD dwAvail = 0;
-	SHORT sResult = WIN_POLLOUT;
-	SHORT sMask = Info->Events | WIN_POLLIGNORE;
+	SHORT sResult = BSD_POLLOUT;
+	SHORT sMask = Info->Events | BSD_POLLIGNORE;
 	DWORD dwMessage = 0;
 
 	if (!PeekNamedPipe(Node->Handle, NULL, 0, NULL, &dwAvail, &dwMessage)){
 		sResult = FifoPollError(Node->Handle, GetLastError());
 	}else if (dwAvail || dwMessage){
-		sResult = WIN_POLLIN;
+		sResult = BSD_POLLIN;
 	}
 	if (Info->Result = sResult & sMask){
 		*Result += 1;

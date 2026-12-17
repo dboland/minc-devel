@@ -33,15 +33,15 @@
 /****************************************************/
 
 BOOL 
-pipe_poll(WIN_VNODE *Node, WIN_POLLFD *Info, DWORD *Result)
+pipe_poll(WIN_VNODE *Node, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = FALSE;
 
 	switch (Node->FileType){
 		case WIN_VSOCK:
-		case WIN_VCHR:
 			bResult = sock_poll(Node, Info, Result);
 			break;
+		case WIN_VCHR:
 		case WIN_VFIFO:
 			bResult = fifo_poll(Node, Info, Result);
 			break;

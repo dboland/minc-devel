@@ -50,7 +50,7 @@ InputPollKey(HANDLE Handle, INPUT_RECORD *Record)
 	if (!pkEvent->bKeyDown){
 		ReadConsoleInput(Handle, Record, 1, &dwCount);
 	}else if (pkEvent->uChar.AsciiChar){
-		sResult = WIN_POLLIN;
+		sResult = BSD_POLLIN;
 	}else{
 		ReadConsoleInput(Handle, Record, 1, &dwCount);
 	}
@@ -61,14 +61,14 @@ InputPollEvent(HANDLE Handle, INPUT_RECORD *Record, SHORT *Result)
 {
 	BOOL bResult = TRUE;
 	DWORD dwCount;
-	SHORT sResult = WIN_POLLERR;
+	SHORT sResult = BSD_POLLERR;
 
 	switch (Record->EventType){
 		case KEY_EVENT:
 			sResult = InputPollKey(Handle, Record);
 			break;
 		case MOUSE_EVENT:
-			sResult = WIN_POLLIN;
+			sResult = BSD_POLLIN;
 			break;
 		case WINDOW_BUFFER_SIZE_EVENT:
 		case FOCUS_EVENT:
@@ -86,13 +86,28 @@ InputPollEvent(HANDLE Handle, INPUT_RECORD *Record, SHORT *Result)
 /****************************************************/
 
 BOOL 
-input_poll(HANDLE Handle, WIN_POLLFD *Info, DWORD *Result)
+input_TIOCFLUSH(HANDLE Handle)
+{
+	BOOL bResult = FALSE;
+
+	/* "Handle is invalid" if CONIN$ buffer empty
+	 */
+	if (FlushConsoleInputBuffer(Handle)){
+		bResult = TRUE;
+	}
+	return(bResult);
+}
+
+/****************************************************/
+
+BOOL 
+input_poll(HANDLE Handle, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = TRUE;
 	DWORD dwCount = 0;
 	INPUT_RECORD iRecord;
-	SHORT sResult = WIN_POLLOUT;
-	SHORT sMask = Info->Events | WIN_POLLIGNORE;
+	SHORT sResult = BSD_POLLOUT;
+	SHORT sMask = Info->Events | BSD_POLLIGNORE;
 
 	if (!PeekConsoleInput(Handle, &iRecord, 1, &dwCount)){
 		bResult = FALSE;

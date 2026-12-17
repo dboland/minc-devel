@@ -28,40 +28,16 @@
  *
  */
 
-#include <winbase.h>
+#include <wincon.h>
 
 /****************************************************/
 
-BOOL 
-pdo_TIOCSCTTY(WIN_DEVICE *Device, WIN_TASK *Task)
+HANDLE 
+tty_F_OSFHANDLE(WIN_TTY *Terminal, DWORD Index)
 {
-	BOOL bResult = FALSE;
-
-	switch (Device->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCSCTTY(tty_attach(Device), Device, Task);
-			break;
-		case DEV_TYPE_PCCOM:
-			bResult = pccom_TIOCSCTTY(tty_attach(Device), Device, Task);
-			break;
-		default:
-			SetLastError(ERROR_BAD_DEVICE);
+	if (!Index){
+		return(Terminal->Input);
+	}else{
+		return(Terminal->Output);
 	}
-	return(bResult);
-}
-BOOL 
-pdo_PTMGET(WIN_DEVICE *Device, WIN_PTMGET *Result)
-{
-	BOOL bResult = FALSE;
-
-	switch (Device->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = mail_PTMGET(Device, tty_attach(Device), Result);
-			break;
-		default:
-			SetLastError(ERROR_BAD_DEVICE);
-	}
-	return(bResult);
 }

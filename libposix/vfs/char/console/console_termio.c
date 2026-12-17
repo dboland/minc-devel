@@ -35,49 +35,49 @@
 BOOL 
 con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
 {
+	BOOL bResult = FALSE;
+
 	WIN_FLAGS wFlags = {GENERIC_READ | GENERIC_WRITE, 
 		FILE_SHARE_READ | FILE_SHARE_WRITE, 
 		OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0};
 	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
 	DWORD *dwMode;
 
-	if (!Terminal){
-		return(FALSE);
-	}else{
+	if (Terminal){
 		dwMode = Terminal->Mode;
-	}
-	Terminal->Input = GetStdHandle(STD_INPUT_HANDLE);
-	Terminal->Output = GetStdHandle(STD_OUTPUT_HANDLE);
-//	Terminal->Input = CharOpenFile("CONIN$", &wFlags, &sa);
-//	Terminal->Output = CharOpenFile("CONOUT$", &wFlags, &sa);
-	Terminal->FSType = FS_TYPE_CHAR;
-	Terminal->Event = Terminal->Input;
-	Terminal->SessionId = Task->SessionId;
-	Terminal->GroupId = Task->GroupId;
-	SetConsoleTextAttribute(Terminal->Output, BACKGROUND_BLACK | FOREGROUND_WHITE);
-	GetConsoleScreenBufferInfo(Terminal->Output, &Terminal->Info);
-	SetConsoleOutputCP(CP_UTF8);
-	Device->FSType = FS_TYPE_CHAR;
-//	Device->Event = Terminal->Input;
-	Task->Flags |= WIN_PS_CONTROLT;
-	Task->TerminalId = Terminal->Index;
-	GetConsoleMode(Terminal->Input, &dwMode[0]);
-	GetConsoleMode(Terminal->Output, &dwMode[1]);
+		Terminal->Input = GetStdHandle(STD_INPUT_HANDLE);
+		Terminal->Output = GetStdHandle(STD_OUTPUT_HANDLE);
+//		Terminal->Input = CharOpenFile("CONIN$", &wFlags, &sa);
+//		Terminal->Output = CharOpenFile("CONOUT$", &wFlags, &sa);
+		Terminal->FSType = FS_TYPE_CHAR;
+		Terminal->Event = Terminal->Input;
+		Terminal->SessionId = Task->SessionId;
+		Terminal->GroupId = Task->GroupId;
+		SetConsoleTextAttribute(Terminal->Output, BACKGROUND_BLACK | FOREGROUND_WHITE);
+		GetConsoleScreenBufferInfo(Terminal->Output, &Terminal->Info);
+		SetConsoleOutputCP(CP_UTF8);
+		Device->FSType = FS_TYPE_TERMINAL;
+		Task->Flags |= WIN_PS_CONTROLT;
+		Task->TerminalId = Terminal->Index;
+		GetConsoleMode(Terminal->Input, &dwMode[0]);
+		GetConsoleMode(Terminal->Output, &dwMode[1]);
+		bResult = TRUE;
 //vfs_ktrace(L"con_TIOCSCTTY", STRUCT_TTY, Terminal);
-	return(TRUE);
+	}
+	return(bResult);
 }
 BOOL 
-con_TIOCGWINSZ(WIN_TTY *Terminal, WIN_WINSIZE *WinSize)
+con_TIOCGWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 {
 	return(screen_TIOCGWINSZ(Terminal->Output, WinSize));
 }
 BOOL 
-con_TIOCSWINSZ(WIN_TTY *Terminal, WIN_WINSIZE *WinSize)
+con_TIOCSWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 {
 	return(screen_TIOCSWINSZ(Terminal->Output, WinSize));
 }
 BOOL 
-con_TIOCSETA(WIN_TTY *Terminal, WIN_TERMIO *Attribs)
+con_TIOCSETA(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 {
 	BOOL bResult = FALSE;
 
@@ -98,12 +98,5 @@ con_TIOCDRAIN(WIN_TTY *Terminal)
 BOOL 
 con_TIOCFLUSH(WIN_TTY *Terminal)
 {
-	BOOL bResult = FALSE;
-
-	/* "Handle is invalid" if CONIN$ buffer empty
-	 */
-	if (FlushConsoleInputBuffer(Terminal->Input)){
-		bResult = TRUE;
-	}
-	return(bResult);
+	return(input_TIOCFLUSH(Terminal->Input));
 }

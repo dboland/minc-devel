@@ -33,55 +33,102 @@
 /****************************************************/
 
 BOOL 
-mail_PTMGET(WIN_DEVICE *Device, WIN_TTY *Terminal, WIN_PTMGET *Result)
+pty_PTMGET(WIN_TTY *Terminal, WIN_DEVICE *Device, BSD_PTMGET *Result)
 {
 	BOOL bResult = FALSE;
-	HANDLE hResult = NULL;
-	CHAR szPath[MAX_PATH] = "\\\\.\\MAILSLOT\\master\\";
 	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
 
 	if (!Terminal){
 		return(FALSE);
-	}
-	hResult = CreateMailslot(win_strcat(szPath, Device->Name), WIN_MAX_INPUT, MAILSLOT_WAIT_FOREVER, &sa);
-	if (hResult == INVALID_HANDLE_VALUE){
-		WIN_ERR("CreateMailslot(%s): %s\n", szPath, win_strerror(GetLastError()));
-	}else{
-		Device->Input = hResult;
-		Device->Output = MailOpenFile(szPath, &sa);
-		Device->FSType = FS_TYPE_MAILSLOT;
+	}else if (CreatePipe(&Device->Input, &Device->Output, &sa, WIN_MAX_INPUT)){
+		Device->FSType = FS_TYPE_PDO;
 		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
+		Device->Index = Terminal->Index;
 		win_strlcpy(Result->MName, Device->Name, 16);
 		win_strlcpy(Result->SName, Terminal->Name, 16);
 		bResult = TRUE;
+	}else{
+		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
 	}
 	return(bResult);
 }
 BOOL 
-mail_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
+pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
 {
 	BOOL bResult = FALSE;
-	HANDLE hResult = NULL;
+	HANDLE hOutput = NULL;
 	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
-	CHAR szPath[MAX_PATH] = "\\\\.\\MAILSLOT\\slave\\";
 
 	if (!Terminal){
 		return(FALSE);
-	}
-	hResult = CreateMailslot(win_strcat(szPath, Device->Name), WIN_MAX_INPUT, MAILSLOT_WAIT_FOREVER, &sa);
-	if (hResult == INVALID_HANDLE_VALUE){
-		WIN_ERR("CreateMailslot(%s): %s\n", szPath, win_strerror(GetLastError()));
-	}else{
-		Terminal->Input = hResult;
+	}else if (CreatePipe(&Terminal->Input, &hOutput, &sa, WIN_MAX_INPUT)){
 		Terminal->Output = Device->Output;
 		Terminal->Event = Device->Event;
-		Terminal->FSType = FS_TYPE_TERMINAL;
-		Device->Output = MailOpenFile(szPath, &sa);
+		Device->Output = hOutput;
 		Terminal->SessionId = Task->SessionId;
 		Terminal->GroupId = Task->GroupId;
 		Task->Flags |= WIN_PS_CONTROLT;
 		Task->TerminalId = Terminal->Index;
 		bResult = TRUE;
+	}else{
+		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
+	}
+	return(bResult);
+}
+BOOL 
+pty_poll(HANDLE Handle, BSD_POLLFD *Info, DWORD *Result)
+{
+	BOOL bResult = TRUE;
+	DWORD dwAvail = 0;
+	SHORT sResult = BSD_POLLERR;
+	SHORT sMask = Info->Events | BSD_POLLIGNORE;
+	DWORD dwMessage = 0;
+
+	if (!PeekNamedPipe(Handle, NULL, 0, NULL, &dwAvail, &dwMessage)){
+		bResult = FALSE;
+	}else if (dwAvail || dwMessage){
+		sResult = BSD_POLLIN;
+	}else{
+		sResult = BSD_POLLOUT;
+	}
+	if (Info->Result = sResult & sMask){
+		*Result += 1;
+	}
+	return(bResult);
+}
+BOOL 
+pty_read(WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
+{
+	BOOL bResult = FALSE;
+	OVERLAPPED ovl = {0, 0, 0, 0, Terminal->Event};
+
+	if (ReadFile(Terminal->Input, Buffer, Size, Result, &ovl)){
+		bResult = TRUE;
+	}
+	return(bResult);
+}
+BOOL 
+pty_write(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size)
+{
+	BOOL bResult = TRUE;
+	OVERLAPPED ovl = {0, 0, 0, 0, Terminal->Event};
+	LONG lSize = Size;
+	DWORD dwCount;
+
+	while (lSize > 0){
+		if (lSize < WIN_MAX_INPUT){
+			dwCount = lSize;
+		}else{
+			dwCount = WIN_MAX_INPUT;
+		}
+		if (!WriteFile(Terminal->Output, Buffer, dwCount, &dwCount, &ovl)){
+			bResult = FALSE;
+			break;
+		}else{
+			PostMessage(Terminal->Window, WM_INPUT, 0, 0);
+			lSize -= dwCount;
+			Buffer += dwCount;
+		}
 	}
 	return(bResult);
 }

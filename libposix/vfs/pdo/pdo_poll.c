@@ -32,17 +32,17 @@
 
 /****************************************************/
 
-HANDLE 
-mail_F_OSFHANDLE(WIN_VNODE *Node, DWORD Index)
+BOOL 
+pdo_poll(WIN_DEVICE *Device, BSD_POLLFD *Info, DWORD *Result)
 {
-	HANDLE hResult = NULL;
+	BOOL bResult = FALSE;
 
-	switch(Node->DeviceType){
-		case DEV_TYPE_TTY:
-			hResult = con_F_OSFHANDLE(__Terminals, Index);
+	switch (Device->DeviceType){
+		case DEV_TYPE_PTY:
+			bResult = pty_poll(Device->Input, Info, Result);
 			break;
 		default:
-			SetLastError(ERROR_BAD_FILE_TYPE);
+			SetLastError(ERROR_BAD_DEVICE);
 	}
-	return(hResult);
+	return(bResult);
 }

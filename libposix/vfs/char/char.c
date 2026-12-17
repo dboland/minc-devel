@@ -36,7 +36,6 @@
 #include "char_input.c"
 #include "char_screen.c"
 #include "console/console.c"
-#include "char_pccom.c"
 #include "char_fcntl.c"
 #include "char_unistd.c"
 #include "char_namei.c"

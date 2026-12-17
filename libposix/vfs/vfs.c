@@ -97,9 +97,7 @@ WIN_VNODE_LIST	*__Nodes;
 WIN_TASK	*__Process;
 
 BOOL proc_poll(WIN_TASK *Task);
-BOOL pdo_fstat(WIN_VNODE *Node, WIN_VATTR *Result);
-BOOL pdo_F_DUPFD(WIN_VNODE *Node, HANDLE Process, DWORD Options, WIN_VNODE *Result);
-BOOL pdo_close(WIN_VNODE *Node);
+WIN_TTY *tty_attach(WIN_VNODE *Node);
 
 #include "vfs_signal.c"
 #include "vfs_libgen.c"
@@ -109,14 +107,14 @@ BOOL pdo_close(WIN_VNODE *Node);
 #include "vfs_syscall.c"
 #include "vfs_conf.c"
 #include "disk/disk.c"
+#include "char/char.c"
+#include "pipe/pipe.c"
 #include "registry/registry.c"
+#include "pdo/pdo.c"
 #include "drive/drive.c"
 #include "volume/volume.c"
-#include "pipe/pipe.c"
-#include "char/char.c"
 #include "mailslot/mailslot.c"
 #include "terminal/terminal.c"
-#include "pdo/pdo.c"
 #include "winsock/winsock.c"
 #include "shell/shell.c"
 #include "vfs_fcntl.c"

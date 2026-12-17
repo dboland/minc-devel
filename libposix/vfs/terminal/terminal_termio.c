@@ -33,41 +33,89 @@
 /****************************************************/
 
 BOOL 
-pty_read(WIN_DEVICE *Device, LPSTR Buffer, DWORD Size, DWORD *Result)
+tty_TIOCGWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
-	OVERLAPPED ovl = {0, 0, 0, 0, Device->Event};
 
-	if (ReadFile(Device->Input, Buffer, Size, Result, &ovl)){
-		bResult = TRUE;
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = con_TIOCGWINSZ(Terminal, WinSize);
+			break;
+		case FS_TYPE_PDO:
+			*WinSize = Terminal->WinSize;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }
 BOOL 
-pty_write(WIN_DEVICE *Device, LPCSTR Buffer, DWORD Size, DWORD *Result)
+tty_TIOCSWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
-	OVERLAPPED ovl = {0, 0, 0, 0, Device->Event};
 
-	if (WriteFile(Device->Output, Buffer, Size, Result, &ovl)){
-		bResult = TRUE;
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = con_TIOCSWINSZ(Terminal, WinSize);
+			break;
+		case FS_TYPE_PDO:
+			Terminal->WinSize = *WinSize;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }
 BOOL 
-pty_revoke(WIN_DEVICE *Device, WIN_TTY *Terminal)
+tty_TIOCSETA(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 {
 	BOOL bResult = FALSE;
 
-	if (!CloseHandle(Terminal->Output)){
-		WIN_ERR("CloseHandle(%d): %s\n", Terminal->Output, win_strerror(GetLastError()));
-	}else if (!CloseHandle(Terminal->Input)){
-		WIN_ERR("CloseHandle(%d): %s\n", Terminal->Input, win_strerror(GetLastError()));
-	}else{
-		ZeroMemory(Terminal, sizeof(WIN_TTY));
-		Device->FSType = FS_TYPE_PDO;
-		Device->Flags = WIN_DVF_PDO_READY;
-		bResult = TRUE;
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = con_TIOCSETA(Terminal, Attribs);
+			break;
+		case FS_TYPE_PDO:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(TRUE);
+}
+BOOL 
+tty_TIOCFLUSH(WIN_TTY *Terminal)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = con_TIOCFLUSH(Terminal);
+			break;
+		case FS_TYPE_PDO:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCDRAIN(WIN_TTY *Terminal)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = con_TIOCDRAIN(Terminal);
+			break;
+		case FS_TYPE_PDO:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }

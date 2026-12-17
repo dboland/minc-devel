@@ -44,21 +44,21 @@ WSAPollEvents(WIN_VNODE *Node, LONG Events)
 
 //vfs_ktrace(L"WSAPollEvents", STRUCT_NETFLAGS, &Events);
 	if (Events & FD_WRITE){
-		Node->Pending = WIN_POLLOUT;	/* ssh.exe */
+		Node->Pending = BSD_POLLOUT;	/* ssh.exe */
 	}
 	if (Events & FD_READ){
-		sResult |= WIN_POLLIN;
+		sResult |= BSD_POLLIN;
 	}
 	if (Events & FD_CONNECT){
-		sResult |= WIN_POLLWRBAND;
+		sResult |= BSD_POLLWRBAND;
 	}
 	if (Events & FD_ACCEPT){
-		Node->Pending = WIN_POLLRDBAND;	/* ftpd.exe */
-		sResult |= WIN_POLLIN;
+		Node->Pending = BSD_POLLRDBAND;	/* ftpd.exe */
+		sResult |= BSD_POLLIN;
 	}
 	if (Events & FD_CLOSE){
-		Node->Pending = WIN_POLLHUP;	/* lynx.exe */
-		sResult |= WIN_POLLHUP;
+		Node->Pending = BSD_POLLHUP;	/* lynx.exe */
+		sResult |= BSD_POLLHUP;
 	}
 	/* make sure we see unhandled events */
 	if (Events & ~(FD_WRITE | FD_READ | FD_CONNECT | FD_ACCEPT | FD_CLOSE)){
@@ -70,11 +70,11 @@ WSAPollEvents(WIN_VNODE *Node, LONG Events)
 /****************************************************/
 
 BOOL 
-ws2_poll(WIN_VNODE *Node, WIN_POLLFD *Info, DWORD *Result)
+ws2_poll(WIN_VNODE *Node, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = TRUE;
-	SHORT sResult = WIN_POLLERR;
-	SHORT sMask = Info->Events | WIN_POLLIGNORE;
+	SHORT sResult = BSD_POLLERR;
+	SHORT sMask = Info->Events | BSD_POLLIGNORE;
 	WSANETWORKEVENTS nwEvents = {0};
 	ULONG ulCount = 0;
 	DWORD dwAttribs = Node->Attribs;
@@ -94,7 +94,7 @@ ws2_poll(WIN_VNODE *Node, WIN_POLLFD *Info, DWORD *Result)
 	}else if (!ws2_FIONREAD(Node->Socket, &ulCount)){	/* ssh.exe */
 		bResult = FALSE;
 	}else if (ulCount){					/* ab.exe */
-		sResult = WIN_POLLIN;
+		sResult = BSD_POLLIN;
 	}else{
 		sResult = Node->Pending;
 	}

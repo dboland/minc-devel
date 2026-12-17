@@ -53,7 +53,6 @@ vfs_F_DUPFD(WIN_VNODE *Node, BOOL CloseExec, WIN_VNODE *Result)
 			bResult = char_F_DUPFD(Node, hProcess, dwOptions, Result);
 			break;
 		case FS_TYPE_TERMINAL:
-		case FS_TYPE_MAILSLOT:
 		case FS_TYPE_PDO:
 			bResult = pdo_F_DUPFD(Node, hProcess, dwOptions, Result);
 			break;
@@ -80,7 +79,6 @@ vfs_F_INHERIT(WIN_VNODE *Node, HANDLE Process)
 			bResult = char_F_DUPFD(Node, Process, dwOptions, Node);
 			break;
 		case FS_TYPE_TERMINAL:
-		case FS_TYPE_MAILSLOT:
 		case FS_TYPE_PDO:
 			bResult = pdo_F_DUPFD(Node, Process, dwOptions, Node);
 			break;
@@ -172,20 +170,20 @@ vfs_F_SETLK(WIN_VNODE *Node, DWORD Flags, LARGE_INTEGER *Offset, LARGE_INTEGER *
 	return(bResult);
 }
 HANDLE 
-vfs_F_OSFHANDLE(WIN_VNODE Nodes[], DWORD Index)
+vfs_F_OSFHANDLE(WIN_VNODE Nodes[], DWORD FileId)
 {
 	HANDLE hResult = NULL;
-	WIN_VNODE *pwNode = &Nodes[Index];
+	WIN_VNODE *pwNode = &Nodes[FileId];
 
 	switch (pwNode->FSType){
 		case FS_TYPE_CHAR:
-			hResult = char_F_OSFHANDLE(pwNode, Index);
-			break;
-		case FS_TYPE_MAILSLOT:
-			hResult = mail_F_OSFHANDLE(pwNode, Index);
+			hResult = char_F_OSFHANDLE(pwNode, FileId);
 			break;
 		case FS_TYPE_PIPE:
-			hResult = pipe_F_OSFHANDLE(pwNode, Index);
+			hResult = pipe_F_OSFHANDLE(pwNode, FileId);
+			break;
+		case FS_TYPE_TERMINAL:
+			hResult = tty_F_OSFHANDLE(TERMINAL(pwNode->Index), FileId);
 			break;
 		case FS_TYPE_DISK:
 			hResult = pwNode->Handle;

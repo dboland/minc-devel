@@ -35,7 +35,7 @@
 	WIN_CSTART, WIN_CSTOP,  WIN_CLNEXT, WIN_CDISCARD, WIN_CMIN, WIN_CTIME, \
 	WIN_CSTATUS, WIN_POSIX_VDISABLE
 
-WIN_TERMIO __TTYDefaults = {WIN_TTYDEF_IFLAG, WIN_TTYDEF_OFLAG, WIN_TTYDEF_CFLAG, 
+BSD_TERMIO __TTYDefaults = {WIN_TTYDEF_IFLAG, WIN_TTYDEF_OFLAG, WIN_TTYDEF_CFLAG, 
 	WIN_TTYDEF_LFLAG, {WIN_TTYDEFCHARS}, WIN_TTYDEF_SPEED, WIN_TTYDEF_SPEED
 };
 
@@ -48,12 +48,11 @@ tty_open(WIN_TTY *Terminal, WIN_FLAGS *Flags, WIN_VNODE *Result)
 	Result->DeviceId = Terminal->DeviceId;
 	Result->Index = Terminal->Index;
 	Result->Event = Terminal->Event;
-	Result->FSType = Terminal->FSType;
-//vfs_ktrace(L"tty_open", STRUCT_VNODE, Result);
+	Result->FSType = FS_TYPE_TERMINAL;
 	return(TRUE);
 }
-WIN_TTY * 
-tty_attach(WIN_DEVICE *Device)
+WIN_TTY *
+tty_attach(WIN_VNODE *Node)
 {
 	DWORD dwIndex = 0;
 	WIN_TTY *pwTerminal = __Terminals;
@@ -62,12 +61,13 @@ tty_attach(WIN_DEVICE *Device)
 		if (!pwTerminal->Flags){
 			pwTerminal->Flags = TIOCFLAG_ACTIVE;
 			pwTerminal->Index = dwIndex;
-			pwTerminal->DeviceType = Device->DeviceType;
-			pwTerminal->DeviceId = Device->DeviceId;
+			pwTerminal->FSType = FS_TYPE_PDO;
+			pwTerminal->DeviceType = Node->DeviceType;
+			pwTerminal->DeviceId = Node->DeviceId;
 			pwTerminal->Attribs = __TTYDefaults;
 			pwTerminal->Window = GetActiveWindow();
 			_itoa(dwIndex, win_stpcpy(pwTerminal->Name, "tty"), 10);
-			Device->Index = dwIndex;
+			Node->Index = dwIndex;
 			return(pwTerminal);
 		}
 		dwIndex++;

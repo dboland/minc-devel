@@ -33,78 +33,53 @@
 /****************************************************/
 
 BOOL 
-TTYGetString(HANDLE Handle, LPSTR Buffer)
+TTYPutString(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size)
 {
 	BOOL bResult = FALSE;
-	DWORD dwResult = 0;
-
-	*Buffer = 0;
-	if (ReadFile(Handle, Buffer, WIN_MAX_INPUT, &dwResult, NULL)){
-		Buffer[dwResult] = 0;
-		bResult = TRUE;
-	}
-	__Input = Buffer;
-	return(bResult);
-}
-BOOL 
-TTYPutString(HWND Window, HANDLE Handle, LPCSTR Buffer, DWORD Size, OVERLAPPED *Ovl)
-{
-	BOOL bResult = TRUE;
-	LONG lSize = Size;
 	DWORD dwCount;
 
-	while (lSize > 0){
-		if (lSize < WIN_MAX_INPUT){
-			dwCount = lSize;
-		}else{
-			dwCount = WIN_MAX_INPUT;
-		}
-		if (!WriteFile(Handle, Buffer, dwCount, &dwCount, Ovl)){
-			bResult = FALSE;
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = screen_write(Terminal->Output, Buffer, Size, &dwCount);
 			break;
-		}else{
-			if (Window){
-				PostMessage(Window, WM_INPUT, 0, 0);
-			}
-			lSize -= dwCount;
-			Buffer += dwCount;
-		}
+		case FS_TYPE_PDO:
+			bResult = pty_write(Terminal, Buffer, Size);
+			break;
+//		case DEV_TYPE_PCCOM:
+//			bResult = pdo_write(DEVICE(Terminal->DeviceId), Buffer, Size, &dwCount);
+//			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }
 BOOL 
-TTYLineFeed(HWND Window, HANDLE Handle, WIN_TERMIO *Attribs, OVERLAPPED *Ovl)
+TTYLineFeed(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 {
 	UINT oFlags = Attribs->OFlags;
-	UINT lFlags = Attribs->LFlags;
+//	UINT lFlags = Attribs->LFlags;
 	UINT uiFlags = WIN_OPOST | WIN_ONLCR;
 	DWORD dwCount;
 	BOOL bResult;
 
 	if ((oFlags & uiFlags) == uiFlags){		/* ssh.exe */
-		bResult = WriteFile(Handle, "\r\n", 2, &dwCount, Ovl);
+		bResult = TTYPutString(Terminal, "\r\n", 2);
 	}else{
-		bResult = WriteFile(Handle, "\n", 1, &dwCount, Ovl);
-	}
-	if (Window){
-		PostMessage(Window, WM_INPUT, 0, 0);
+		bResult = TTYPutString(Terminal, "\n", 1);
 	}
 	return(bResult);
 }
 BOOL 
-TTYCarriageReturn(HWND Window, HANDLE Handle, WIN_TERMIO *Attribs, OVERLAPPED *Ovl)
+TTYCarriageReturn(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 {
 	BOOL bResult;
 	UINT uiFlags = WIN_OPOST | WIN_OCRNL;
 	DWORD dwCount;
 
 	if ((Attribs->OFlags & uiFlags) == uiFlags){
-		bResult = WriteFile(Handle, "\n", 1, &dwCount, Ovl);
+		bResult = TTYPutString(Terminal, "\n", 1);
 	}else{
-		bResult = WriteFile(Handle, "\r", 1, &dwCount, Ovl);
-	}
-	if (Window){
-		PostMessage(Window, WM_INPUT, 0, 0);
+		bResult = TTYPutString(Terminal, "\r", 1);
 	}
 	return(bResult);
 }
@@ -115,56 +90,46 @@ BOOL
 tty_read(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
-	UCHAR C;
-	DWORD dwResult = 0;
-	LONG lSize = Size;
-	HANDLE hInput = Terminal->Input;
-	WIN_TERMIO *pwAttribs = &Terminal->Attribs;
+	DWORD dwCount;
 
-	while (!bResult){
-		if (lSize < 1){
-			bResult = TRUE;
-		}else if (C = *__Input){
-			*Buffer++ = C;
-			dwResult++;
-			lSize--;
-			__Input++;
-		}else if (dwResult){
-			bResult = TRUE;
-		}else if (!TTYGetString(hInput, __INPUT_BUF)){
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = input_read(Task, Terminal->Input, Buffer, Size, Result);
 			break;
-		}else if (proc_poll(Task)){
+		case FS_TYPE_PDO:
+			bResult = pty_read(Terminal, Buffer, Size, Result);
 			break;
-		}
+//		case DEV_TYPE_PCCOM:
+//			bResult = pdo_read(DEVICE(Terminal->DeviceId), Buffer, Size, Result);
+//			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
-	*Result = dwResult;
 	return(bResult);
 }
 BOOL 
 tty_write(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = TRUE;
-	OVERLAPPED ovl = {0, 0, 0, 0, Terminal->Event};
 	DWORD dwCount = 0;
 	HANDLE hOutput = Terminal->Output;
 	LONG lSize = Size;
 	DWORD dwResult = 0;
-	WIN_TERMIO *pwAttribs = &Terminal->Attribs;
-	HWND hWindow = Terminal->Window;
+	BSD_TERMIO *pwAttribs = &Terminal->Attribs;
 	CHAR szBuffer[WIN_MAX_INPUT];
 	UCHAR C;	/* 8-bit multibyte! */
 
 	while (lSize > 0){
 		C = Buffer[dwCount];
 		if (C < 16){
-			TTYPutString(hWindow, hOutput, Buffer, dwCount, &ovl);
+			TTYPutString(Terminal, Buffer, dwCount);
 			Buffer += dwCount;
 			dwCount = 0;
 			if (C == CC_LF){
-				TTYLineFeed(hWindow, hOutput, pwAttribs, &ovl);
+				TTYLineFeed(Terminal, pwAttribs);
 				Buffer++;
 			}else if (C == CC_CR){
-				TTYCarriageReturn(hWindow, hOutput, pwAttribs, &ovl);
+				TTYCarriageReturn(Terminal, pwAttribs);
 				Buffer++;
 			}else{
 				dwCount++;
@@ -175,7 +140,7 @@ tty_write(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size, DWORD *Result)
 		dwResult++;
 		lSize--;
 	}
-	if (!TTYPutString(hWindow, hOutput, Buffer, dwCount, &ovl)){
+	if (!TTYPutString(Terminal, Buffer, dwCount)){
 		bResult = FALSE;
 	}
 	*Result = dwResult;
@@ -186,12 +151,17 @@ tty_revoke(WIN_TTY *Terminal)
 {
 	BOOL bResult = FALSE;
 
+	/* When shutting down, the halt program tries to revoke the 
+	 * console. This puts init in panic mode, making getty try
+	 * to reclaim it, leaving the two of them fighting over it.
+	 * The console is owned by init. Basta.
+	 */
 	switch (Terminal->DeviceType){
 		case DEV_TYPE_CONSOLE:
 			bResult = TRUE;
 			break;
 		case DEV_TYPE_PTY:
-			bResult = pty_revoke(DEVICE(Terminal->DeviceId), Terminal);
+			bResult = con_revoke(Terminal, DEVICE(Terminal->DeviceId));
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);

@@ -36,6 +36,7 @@
 #include <sys/ktrace.h>
 #include <sys/socket.h>
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <pwd.h>
@@ -67,6 +68,16 @@ char _home;
 
 /************************************************************/
 
+void 
+die(const char *msg, ...)
+{
+	va_list args;
+
+	va_start(args, msg);
+	vfprintf(stderr, msg, args);
+	va_end(args);
+	exit(-1);
+}
 int 
 shell(void)
 {
@@ -101,9 +112,9 @@ getty(const char *name)
 	strcat(path, name);
 	fd = open(path, O_RDWR);
 	if (fd < 0){
-		fprintf(stderr, "open(%s): %s\n", path, strerror(errno));
+		die("open(%s): %s\n", path, strerror(errno));
 	}else if (ioctl(fd, TIOCSCTTY, NULL) < 0){
-		fprintf(stderr, "ioctl(TIOCSCTTY): %s\n", strerror(errno));
+		die("ioctl(TIOCSCTTY): %s\n", strerror(errno));
 	}else{
 		dup2(fd, STDIN_FILENO);
 		dup2(fd, STDOUT_FILENO);

@@ -601,33 +601,33 @@ typedef struct _WIN_TASK {
  * vfs_poll.c
  */
 
-typedef struct _WIN_POLLFD {
+typedef struct _BSD_POLLFD {
 	INT FileId;
 	SHORT Events;
 	SHORT Result;
-} WIN_POLLFD;
+} BSD_POLLFD;
 
-#define WIN_POLLIN		0x0001
-#define WIN_POLLPRI		0x0002		/* Pty slave state change detected? */
-#define WIN_POLLOUT		0x0004
-#define WIN_POLLERR		0x0008		/* An error has occurred on the device or socket */
-#define WIN_POLLHUP		0x0010
-#define WIN_POLLNVAL		0x0020
-#define WIN_POLLRDNORM		0x0040		/* Normal data may be read without blocking */
-#define WIN_POLLRDBAND		0x0080		/* Priority data may be read without blocking */
-#define WIN_POLLWRBAND		0x0100
-#define WIN_POLLIGNORE		(WIN_POLLERR | WIN_POLLHUP | WIN_POLLNVAL)
+#define BSD_POLLIN		0x0001
+#define BSD_POLLPRI		0x0002		/* Pty slave state change detected? */
+#define BSD_POLLOUT		0x0004
+#define BSD_POLLERR		0x0008		/* An error has occurred on the device or socket */
+#define BSD_POLLHUP		0x0010
+#define BSD_POLLNVAL		0x0020
+#define BSD_POLLRDNORM		0x0040		/* Normal data may be read without blocking */
+#define BSD_POLLRDBAND		0x0080		/* Priority data may be read without blocking */
+#define BSD_POLLWRBAND		0x0100
+#define BSD_POLLIGNORE		(BSD_POLLERR | BSD_POLLHUP | BSD_POLLNVAL)
 
 /*
  * vfs_tty.c
  */
 
-typedef struct _WIN_PTMGET {
+typedef struct _BSD_PTMGET {
 	INT Master;
 	INT Slave;
 	CHAR MName[16];
 	CHAR SName[16];
-} WIN_PTMGET;
+} BSD_PTMGET;
 
 /*
  * vfs_termio.c
@@ -635,7 +635,7 @@ typedef struct _WIN_PTMGET {
 
 #define WIN_NCCS		20
 
-typedef struct _WIN_TERMIO {
+typedef struct _BSD_TERMIO {
 	UINT IFlags;
 	UINT OFlags;
 	UINT CFlags;
@@ -643,16 +643,16 @@ typedef struct _WIN_TERMIO {
 	UCHAR Control[WIN_NCCS];
 	UINT ISpeed;
 	UINT OSpeed;
-} WIN_TERMIO;
+} BSD_TERMIO;
 
 #define WIN_TTY_MAX		WIN_UNIT_MAX
 
-typedef struct _WIN_WINSIZE {
+typedef struct _BSD_WINSIZE {
 	USHORT Row;
 	USHORT Column;
 	USHORT XPixel;
 	USHORT YPixel;
-} WIN_WINSIZE;
+} BSD_WINSIZE;
 
 typedef struct _WIN_TTY {
 	DWORD Index;
@@ -668,8 +668,8 @@ typedef struct _WIN_TTY {
 	DWORD Mode[2];
 	BOOL VEdit;
 	COORD Cursor;
-	WIN_WINSIZE WinSize;
-	WIN_TERMIO Attribs;
+	BSD_WINSIZE WinSize;
+	BSD_TERMIO Attribs;
 	CONSOLE_SCREEN_BUFFER_INFO Info;
 	DWORD Flags;
 	CHAR Name[MAX_NAME];

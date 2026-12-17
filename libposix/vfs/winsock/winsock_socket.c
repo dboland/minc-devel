@@ -130,7 +130,7 @@ BOOL
 ws2_accept(WIN_TASK *Task, WIN_VNODE *Node, LPSOCKADDR Address, LPINT Length, WIN_VNODE *Result)
 {
 	BOOL bResult = FALSE;
-	WIN_POLLFD fdInfo = {Node->FileId, WIN_POLLRDBAND | WIN_POLLIN, 0};
+	BSD_POLLFD fdInfo = {Node->FileId, BSD_POLLRDBAND | BSD_POLLIN, 0};
 	DWORD dwResult = 0;
 
 	while (!bResult){

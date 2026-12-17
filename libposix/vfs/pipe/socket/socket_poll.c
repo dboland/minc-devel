@@ -35,7 +35,7 @@
 SHORT 
 SockPollError(WIN_VNODE *Node, DWORD Error)
 {
-	SHORT sResult = WIN_POLLERR;
+	SHORT sResult = BSD_POLLERR;
 	OVERLAPPED ovl = {0, 0, 0, 0, Node->Event};
 
 	/* ConnectNamedPipe() segfaults with OVERLAPPED struct,
@@ -44,11 +44,11 @@ SockPollError(WIN_VNODE *Node, DWORD Error)
 	switch (Error){
 		case ERROR_BROKEN_PIPE:		/* 109: The pipe has been ended (write end closed) */
 			DisconnectNamedPipe(Node->Handle);
-			sResult = WIN_POLLHUP;		/* FD_CLOSE */
+			sResult = BSD_POLLHUP;		/* FD_CLOSE */
 			break;
 		case ERROR_BAD_PIPE:		/* 230: The pipe state is invalid */
 			ConnectNamedPipe(Node->Handle, &ovl);
-			sResult = WIN_POLLWRBAND;	/* FD_CONNECT */
+			sResult = BSD_POLLWRBAND;	/* FD_CONNECT */
 			break;
 		default:
 			WIN_ERR("SockPollError(%d): %s\n", Node->Handle, win_strerror(Error));
@@ -59,11 +59,11 @@ SockPollError(WIN_VNODE *Node, DWORD Error)
 /****************************************************/
 
 BOOL 
-sock_poll(WIN_VNODE *Node, WIN_POLLFD *Info, DWORD *Result)
+sock_poll(WIN_VNODE *Node, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = TRUE;
-	SHORT sResult = WIN_POLLOUT;
-	SHORT sMask = Info->Events | WIN_POLLIGNORE;
+	SHORT sResult = BSD_POLLOUT;
+	SHORT sMask = Info->Events | BSD_POLLIGNORE;
 	DWORD dwAvail = 0;
 	DWORD dwRemain = 0;
 	DWORD dwAttribs = Node->Attribs;
@@ -76,7 +76,7 @@ sock_poll(WIN_VNODE *Node, WIN_POLLFD *Info, DWORD *Result)
 	}else if (!PeekNamedPipe(Node->Handle, NULL, 0, NULL, &dwAvail, &dwRemain)){
 		sResult = SockPollError(Node, GetLastError());
 	}else if (dwAvail || dwRemain){
-		sResult |= WIN_POLLIN;
+		sResult |= BSD_POLLIN;
 	}
 	if (Info->Result = sResult & sMask){
 		*Result += 1;

@@ -102,7 +102,7 @@ __select(WIN_TASK *Task, int nfds, fd_set *restrict readfds, fd_set *restrict wr
 	fd_set *restrict errorfds, struct timeval *restrict timeout)
 {
 	int result = 0;
-	WIN_POLLFD *fdVector[WSA_MAXIMUM_WAIT_EVENTS + 1];
+	BSD_POLLFD *fdVector[WSA_MAXIMUM_WAIT_EVENTS + 1];
 	WIN_VNODE *vnVector[WSA_MAXIMUM_WAIT_EVENTS + 1];
 	struct pollfd fds[WSA_MAXIMUM_WAIT_EVENTS] = {0};
 	DWORD dwResult = 0;

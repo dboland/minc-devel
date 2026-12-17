@@ -35,7 +35,7 @@
 /****************************************************/
 
 DWORD 
-ScreenMode(DWORD Mode, WIN_TERMIO *Attribs)
+ScreenMode(DWORD Mode, BSD_TERMIO *Attribs)
 {
 	DWORD dwResult = Mode & ~(CON_MODE_SCREEN);
 
@@ -57,16 +57,11 @@ ScreenRenderWindow(HANDLE Handle, CONSOLE_SCREEN_BUFFER_INFO *Info)
 	return(bResult);
 }
 BOOL 
-ScreenCarriageReturn(HANDLE Handle, UINT Flags, CONSOLE_SCREEN_BUFFER_INFO *Info)
+ScreenCarriageReturn(HANDLE Handle, CONSOLE_SCREEN_BUFFER_INFO *Info)
 {
 	COORD cPos = Info->dwCursorPosition;
-	UINT uiFlags = WIN_OPOST | WIN_OCRNL;
 
-	if ((Flags & uiFlags) == uiFlags){
-		cPos.Y++;
-	}else{
-		cPos.X = 0;
-	}
+	cPos.X = 0;
 	Info->dwCursorPosition = cPos;
 	return(SetConsoleCursorPosition(Handle, cPos));
 }
@@ -82,16 +77,13 @@ ScreenScrollUp(HANDLE Handle, CONSOLE_SCREEN_BUFFER_INFO *Info)
 	return(ScrollConsoleScreenBuffer(Handle, &sRect, NULL, cPos, &cInfo));
 }
 BOOL 
-ScreenLineFeed(HANDLE Handle, UINT Flags, CONSOLE_SCREEN_BUFFER_INFO *Info)
+ScreenLineFeed(HANDLE Handle, CONSOLE_SCREEN_BUFFER_INFO *Info)
 {
 	SMALL_RECT sRect = Info->srWindow;
 	COORD cPos = Info->dwCursorPosition;
-	UINT uiFlags = WIN_OPOST | WIN_ONLCR;
+//	UINT uiFlags = WIN_OPOST | WIN_ONLCR;
 	SHORT sBottom = Info->dwSize.Y - 1;
 
-	if ((Flags & uiFlags) == uiFlags){		/* ssh.exe */
-		cPos.X = 0;
-	}
 	if (cPos.Y < sRect.Bottom){
 		cPos.Y++;
 	}else if (__CTTY->VEdit){
@@ -176,7 +168,7 @@ ScreenPutString(HANDLE Handle, LPCSTR Buffer, DWORD Count, CONSOLE_SCREEN_BUFFER
 {
 	DWORD dwWidth = 0;
 
-	/* On Vista, when emitting multibyte (ansi/utf8),
+	/* When emitting multibyte (ansi/utf8) on Vista,
 	 * dwWidth will be zero.
 	 */
 	if (WriteFile(Handle, Buffer, Count, &dwWidth, NULL)){
@@ -188,29 +180,25 @@ ScreenPutString(HANDLE Handle, LPCSTR Buffer, DWORD Count, CONSOLE_SCREEN_BUFFER
 /****************************************************/
 
 BOOL 
-con_write(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size, DWORD *Result)
+screen_write(HANDLE Handle, LPCSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = TRUE;
 	LONG lSize = Size;
 	DWORD dwCount = 0;
 	DWORD dwResult = 0;
-	WIN_TERMIO *pwAttribs = &Terminal->Attribs;
-	UINT uiOutFlags = pwAttribs->OFlags;
-	UINT uiInFlags = pwAttribs->IFlags;
-	CONSOLE_SCREEN_BUFFER_INFO *psbInfo = &Terminal->Info;
-	HANDLE hOutput = Terminal->Output;
+	CONSOLE_SCREEN_BUFFER_INFO sbInfo;
 
-	if (!ScreenRenderWindow(hOutput, psbInfo)){
+	if (!ScreenRenderWindow(Handle, &sbInfo)){
 		return(FALSE);
 	}else while (lSize > 0){
 		__Char = Buffer[dwCount];
 		if (__Escape){
-			ScreenEscape(hOutput, __Char, &__ANSI_BUF, psbInfo);
+			ScreenEscape(Handle, __Char, &__ANSI_BUF, &sbInfo);
 			Buffer++;
 			dwCount = 0;
 		}else if (__Char < 32){
 			/* Hello David Cuttler */
-			ScreenPutString(hOutput, Buffer, dwCount, psbInfo);
+			ScreenPutString(Handle, Buffer, dwCount, &sbInfo);
 			Buffer += dwCount;
 			dwCount = 0;
 			if (!__Char){			/* NULL Filler */
@@ -225,13 +213,13 @@ con_write(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size, DWORD *Result)
 				__ANSI_BUF.Args = __Escape;
 				Buffer++;
 			}else if (__Char == CC_BS){
-				AnsiCursorBack(hOutput, psbInfo, 1);
+				AnsiCursorBack(Handle, &sbInfo, 1);
 				Buffer++;
 			}else if (__Char == CC_LF){
-				ScreenLineFeed(hOutput, uiOutFlags, psbInfo);
+				ScreenLineFeed(Handle, &sbInfo);
 				Buffer++;
 			}else if (__Char == CC_CR){
-				ScreenCarriageReturn(hOutput, uiOutFlags, psbInfo);
+				ScreenCarriageReturn(Handle, &sbInfo);
 				Buffer++;
 			}else if (__Char == CC_SO){	/* Switch to alternative character set */
 				SetConsoleOutputCP(GetACP());
@@ -249,7 +237,7 @@ con_write(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size, DWORD *Result)
 		lSize--;
 	}
 	if (dwCount){
-		ScreenPutString(hOutput, Buffer, dwCount, psbInfo);
+		ScreenPutString(Handle, Buffer, dwCount, &sbInfo);
 	}
 	*Result = dwResult;
 	return(bResult);

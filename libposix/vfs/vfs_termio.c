@@ -33,7 +33,7 @@
 /****************************************************/
 
 BOOL 
-vfs_TIOCGWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
+vfs_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
 
@@ -41,10 +41,9 @@ vfs_TIOCGWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 		case FS_TYPE_CHAR:			/* stty.exe */
 			bResult = char_TIOCGWINSZ(Node, WinSize);
 			break;
+		case FS_TYPE_PDO:
 		case FS_TYPE_TERMINAL:
-		case FS_TYPE_MAILSLOT:
-			*WinSize = __Terminals[Node->Index].WinSize;
-			bResult = TRUE;
+			bResult = tty_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -52,7 +51,7 @@ vfs_TIOCGWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 	return(bResult);
 }
 BOOL 
-vfs_TIOCSWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
+vfs_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
 
@@ -60,10 +59,9 @@ vfs_TIOCSWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 		case FS_TYPE_CHAR:
 			bResult = char_TIOCSWINSZ(Node, WinSize);
 			break;
+		case FS_TYPE_PDO:
 		case FS_TYPE_TERMINAL:
-		case FS_TYPE_MAILSLOT:
-			__Terminals[Node->Index].WinSize = *WinSize;
-			bResult = TRUE;
+			bResult = tty_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -71,13 +69,13 @@ vfs_TIOCSWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 	return(bResult);
 }
 BOOL 
-vfs_TIOCGETA(WIN_VNODE *Node, WIN_TERMIO *Attribs)
+vfs_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Attribs)
 {
 	BOOL bResult = FALSE;
 
 	switch (Node->FSType){
+		case FS_TYPE_PDO:
 		case FS_TYPE_CHAR:
-		case FS_TYPE_MAILSLOT:
 		case FS_TYPE_TERMINAL:
 			bResult = TRUE;
 			break;
@@ -95,6 +93,10 @@ vfs_TIOCFLUSH(WIN_VNODE *Node)
 		case FS_TYPE_CHAR:
 			bResult = char_TIOCFLUSH(Node);
 			break;
+		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
+			bResult = tty_TIOCFLUSH(TERMINAL(Node->Index));
+			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
@@ -109,13 +111,17 @@ vfs_TIOCDRAIN(WIN_VNODE *Node)
 		case FS_TYPE_CHAR:
 			bResult = char_TIOCDRAIN(Node);
 			break;
+		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
+			bResult = tty_TIOCDRAIN(TERMINAL(Node->Index));
+			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }
 BOOL 
-vfs_TIOCSETA(WIN_VNODE *Node, WIN_TERMIO *Attribs, BOOL Flush, BOOL Drain)
+vfs_TIOCSETA(WIN_VNODE *Node, BSD_TERMIO *Attribs, BOOL Flush, BOOL Drain)
 {
 	BOOL bResult = FALSE;
 
@@ -126,9 +132,9 @@ vfs_TIOCSETA(WIN_VNODE *Node, WIN_TERMIO *Attribs, BOOL Flush, BOOL Drain)
 		case FS_TYPE_CHAR:			/* nano.exe */
 			bResult = char_TIOCSETA(Node, Attribs);
 			break;
-		case FS_TYPE_MAILSLOT:
+		case FS_TYPE_PDO:
 		case FS_TYPE_TERMINAL:
-			bResult = TRUE;
+			bResult = tty_TIOCSETA(TERMINAL(Node->Index), Attribs);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -143,15 +149,15 @@ vfs_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task)
 {
 	BOOL bResult = FALSE;
 
+	/* Attach the line discipline on the fly, saving us from having to
+	 * write hundreds of lines of unreadable code.
+	 */
 	switch (Node->FSType){
 		case FS_TYPE_CHAR:
-			bResult = char_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId), Task);
+			bResult = con_TIOCSCTTY(tty_attach(Node), DEVICE(Node->DeviceId), Task);
 			break;
 		case FS_TYPE_PDO:
-			bResult = pdo_TIOCSCTTY(DEVICE(Node->DeviceId), Task);
-			break;
-		case FS_TYPE_MAILSLOT:
-			bResult = mail_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId), Task);
+			bResult = pty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId), Task);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -159,16 +165,17 @@ vfs_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task)
 	return(bResult);
 }
 BOOL 
-vfs_PTMGET(WIN_VNODE *Node, WIN_PTMGET *Result)
+vfs_PTMGET(WIN_VNODE *Node, BSD_PTMGET *Result)
 {
 	BOOL bResult = FALSE;
 
+	/* This is where pty magick happens. By default, the Windows Console
+	 * has to be considered a pseudo terminal, unless a custom terminal emulator
+	 * like MinTTY requests one.
+	 */
 	switch (Node->FSType){
-		case FS_TYPE_PDO:
-			bResult = pdo_PTMGET(DEVICE(Node->DeviceId), Result);
-			break;
-		case FS_TYPE_MAILSLOT:
-			bResult = mail_PTMGET(DEVICE(Node->DeviceId), TERMINAL(Node->Index), Result);
+		case FS_TYPE_CHAR:
+			bResult = pty_PTMGET(tty_attach(Node), DEVICE(Node->DeviceId), Result);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -182,7 +189,6 @@ vfs_TIOCGPGRP(WIN_VNODE *Node, UINT *Result)
 
 	switch (Node->FSType){
 		case FS_TYPE_CHAR:
-		case FS_TYPE_MAILSLOT:
 		case FS_TYPE_TERMINAL:
 			*Result = __Terminals[Node->Index].GroupId;
 			bResult = TRUE;
@@ -199,7 +205,6 @@ vfs_TIOCSPGRP(WIN_VNODE *Node, UINT GroupId)
 
 	switch (Node->FSType){
 		case FS_TYPE_CHAR:
-		case FS_TYPE_MAILSLOT:
 		case FS_TYPE_TERMINAL:
 			__Terminals[Node->Index].GroupId = GroupId;
 			bResult = TRUE;

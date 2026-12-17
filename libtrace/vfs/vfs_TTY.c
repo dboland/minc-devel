@@ -35,11 +35,10 @@ vfs_TTY(WIN_TTY *Terminal, LPSTR Buffer)
 {
 	LPSTR psz = Buffer;
 
-	psz += sprintf(psz, "(%d): Name(%s) Device(0x%x) Flags(0x%x) Group(%d) Session(%d) Row(%d) Col(%d)\n", 
-		Terminal->Index, Terminal->Name, Terminal->DeviceId, Terminal->Flags, Terminal->GroupId, Terminal->SessionId, Terminal->WinSize.Row, Terminal->WinSize.Column);
-	/* sys/termio.c
-	 */
-	psz = VfsInputMode(psz, "+ input", Terminal->Mode[0]);
-	psz = VfsScreenMode(psz, "+ screen", Terminal->Mode[1]);
+	psz += sprintf(psz, "(%s:%s): Index(%d) Flags(0x%x) Group(%d) Session(%d) Row(%d) Col(%d)\n", 
+		__FSTYPE[Terminal->FSType], Terminal->Name, Terminal->Index, Terminal->Flags, Terminal->GroupId, Terminal->SessionId, Terminal->WinSize.Row, Terminal->WinSize.Column);
+	psz += sprintf(psz, "  Device: Type(0x%x) Id(0x%x)\n", Terminal->DeviceType, Terminal->DeviceId);
+	psz = VfsInputMode(psz, "  + input", Terminal->Mode[0]);
+	psz = VfsScreenMode(psz, "  + screen", Terminal->Mode[1]);
 	return(psz - Buffer);
 }

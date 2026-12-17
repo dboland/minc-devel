@@ -77,13 +77,13 @@ BOOL vfs_setugid(WIN_TASK *Task);
 
 /* vfs_termios.c */
 
-BOOL vfs_TIOCGWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize);
-BOOL vfs_TIOCSWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize);
+BOOL vfs_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize);
+BOOL vfs_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize);
 BOOL vfs_TIOCFLUSH(WIN_VNODE *Node);
 BOOL vfs_TIOCDRAIN(WIN_VNODE *Node);
-BOOL vfs_TIOCGETA(WIN_VNODE *Node, WIN_TERMIO *Mode);
-BOOL vfs_TIOCSETA(WIN_VNODE *Node, WIN_TERMIO *Mode, BOOL Flush, BOOL Drain);
-BOOL vfs_PTMGET(WIN_VNODE *Node, WIN_PTMGET *Result);
+BOOL vfs_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Mode);
+BOOL vfs_TIOCSETA(WIN_VNODE *Node, BSD_TERMIO *Mode, BOOL Flush, BOOL Drain);
+BOOL vfs_PTMGET(WIN_VNODE *Node, BSD_PTMGET *Result);
 BOOL vfs_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task);
 BOOL vfs_TIOCGPGRP(WIN_VNODE *Node, UINT *Result);
 BOOL vfs_TIOCSPGRP(WIN_VNODE *Node, UINT GroupId);
@@ -116,7 +116,7 @@ BOOL vfs_F_SETLK(WIN_VNODE *Node, DWORD Flags, LARGE_INTEGER *Offset, LARGE_INTE
 BOOL vfs_F_SETFL(WIN_VNODE *Node, WIN_FLAGS *Flags);
 BOOL vfs_F_GETPATH(WIN_VNODE *Node, WIN_NAMEIDATA *Result);
 BOOL vfs_F_DUPFD(WIN_VNODE *Node, BOOL CloseExec, WIN_VNODE *Result);
-HANDLE vfs_F_OSFHANDLE(WIN_VNODE Nodes[], DWORD Index);
+HANDLE vfs_F_OSFHANDLE(WIN_VNODE Nodes[], DWORD FileId);
 
 /* vfs_mount.c */
 
@@ -177,7 +177,7 @@ BOOL vfs_getdents(WIN_NAMEIDATA *Path, PVOID Buffer, DWORD Size, DWORD *Result);
 
 /* vfs_poll.c */
 
-BOOL vfs_poll(WIN_TASK *Task, WIN_VNODE *Nodes[], WIN_POLLFD *Info[], DWORD *TimeOut, DWORD *Result);
+BOOL vfs_poll(WIN_TASK *Task, WIN_VNODE *Nodes[], BSD_POLLFD *Info[], DWORD *TimeOut, DWORD *Result);
 
 /* vfs_wait.c */
 
@@ -245,7 +245,6 @@ BOOL shell_chroot(LPCWSTR Path);
 
 /* char.c */
 
-BOOL char_revoke(WIN_TTY *Terminal);
 VOID char_init(VOID);
 
 /* winsock.c */
@@ -253,10 +252,10 @@ VOID char_init(VOID);
 UINT ws2_nametoindex(LPCSTR Name);
 UINT ws2_indextoname(DWORD Index, LPSTR Result);
 
-/* terminal.c */
-
-BOOL tty_revoke(WIN_TTY *Terminal);
-
 /* volume.c */
 
 BOOL vol_lookup(LPCWSTR Path, LPSTR Result);
+
+/* terminal.c */
+
+BOOL tty_revoke(WIN_TTY *Terminal);

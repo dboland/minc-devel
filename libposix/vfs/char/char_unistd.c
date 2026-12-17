@@ -45,34 +45,22 @@ char_close(WIN_VNODE *Node)
 		case DEV_TYPE_SCREEN:
 			bResult = file_close(Node);
 			break;
-		case DEV_TYPE_PCCOM:
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = pdo_close(Node);
-			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);
 	}
 	return(bResult);
 }
 BOOL 
-char_read(WIN_TASK *Task, WIN_VNODE *Node, LPSTR Buffer, LONG Size, DWORD *Result)
+char_read(WIN_VNODE *Node, LPSTR Buffer, LONG Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = con_read(Task, TERMINAL(Node->Index), Buffer, Size, Result);
-			break;
 		case DEV_TYPE_INPUT:
 			bResult = ReadConsole(Node->Handle, Buffer, Size, Result, NULL);
 			break;
 		case DEV_TYPE_NULL:
 			bResult = ReadFile(Node->Handle, Buffer, Size, Result, NULL);
-			break;
-		case DEV_TYPE_PCCOM:
-			bResult = pccom_read(TERMINAL(Node->Index), Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);
@@ -85,18 +73,11 @@ char_write(WIN_VNODE *Node, LPCSTR Buffer, DWORD Size, DWORD *Result)
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = con_write(TERMINAL(Node->Index), Buffer, Size, Result);
-			break;
 		case DEV_TYPE_SCREEN:
 			bResult = WriteConsole(Node->Handle, Buffer, Size, Result, NULL);
 			break;
 		case DEV_TYPE_NULL:
 			bResult = WriteFile(Node->Handle, Buffer, Size, Result, NULL);
-			break;
-		case DEV_TYPE_PCCOM:
-			bResult = pccom_write(TERMINAL(Node->Index), Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);
@@ -115,28 +96,6 @@ char_fsync(WIN_VNODE *Node)
 			break;
 		case DEV_TYPE_INPUT:
 			bResult = FlushConsoleInputBuffer(Node->Handle);
-			break;
-		default:
-			SetLastError(ERROR_BAD_DEVICE);
-	}
-	return(bResult);
-}
-BOOL 
-char_revoke(WIN_TTY *Terminal)
-{
-	BOOL bResult = FALSE;
-
-	/* When shutting down, the halt program tries to revoke the 
-	 * console. This puts init in panic mode, trying to reclaim 
-	 * it, leaving the two of them fighting over it. The console is 
-	 * owned by init. Basta.
-	 */
-	switch (Terminal->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = TRUE;
-			break;
-		case DEV_TYPE_PTY:
-			bResult = con_revoke(Terminal, DEVICE(Terminal->DeviceId));
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);

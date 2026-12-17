@@ -35,13 +35,9 @@
 HANDLE 
 char_F_OSFHANDLE(WIN_VNODE *Node, DWORD Index)
 {
-	HANDLE hResult = NULL;
+	HANDLE hResult = INVALID_HANDLE_VALUE;
 
 	switch(Node->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			hResult = con_F_OSFHANDLE(TERMINAL(Node->Index), Index);
-			break;
 		case DEV_TYPE_NULL:
 		case DEV_TYPE_INPUT:
 		case DEV_TYPE_SCREEN:
@@ -64,13 +60,6 @@ char_F_DUPFD(WIN_VNODE *Node, HANDLE Process, DWORD Options, WIN_VNODE *Result)
 		case DEV_TYPE_INPUT:
 		case DEV_TYPE_SCREEN:
 			bResult = con_F_DUPFD(Node, Process, Options, Result);
-			break;
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = pdo_F_DUPFD(Node, Process, Options, Result);
-			break;
-		case DEV_TYPE_PCCOM:
-			bResult = pipe_F_DUPFD(Node, Process, Options, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);

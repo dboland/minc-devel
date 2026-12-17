@@ -8,6 +8,7 @@ PATH='/bin:/sbin:/usr/bin:/usr/sbin'
 USER="$USERNAME"
 HOME="/home/$USERNAME"
 WINHOME="$USERPROFILE"
+DIST=$(ls /etc/*.dist | sed 's/.dist//g')
 
 admins_only()
 {
@@ -41,7 +42,8 @@ echo done.
 
 echo -n "Creating /dev file system... "
 sh /etc/MAKEDEV
-install_conf "/etc/mailcap /etc/profile /etc/ttys /etc/fstab"
+#install_conf "/etc/mailcap /etc/profile /etc/ttys /etc/fstab"
+install_conf "${DIST}"
 echo done.
 
 echo -n "Configuring network... "

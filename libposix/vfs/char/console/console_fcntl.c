@@ -32,15 +32,6 @@
 
 /****************************************************/
 
-HANDLE 
-con_F_OSFHANDLE(WIN_TTY *Terminal, DWORD Index)
-{
-	if (!Index){
-		return(Terminal->Input);
-	}else{
-		return(Terminal->Output);
-	}
-}
 BOOL 
 con_F_DUPFD(WIN_VNODE *Node, HANDLE Process, DWORD Options, WIN_VNODE *Result)
 {

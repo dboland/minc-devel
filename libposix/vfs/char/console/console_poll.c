@@ -58,7 +58,7 @@ ConPollKey(HANDLE Handle, INPUT_RECORD *Record)
 		bIsAnsi = *ANSI_FUNCTION(VK);
 	}
 	if (bIsAnsi){
-		sResult = WIN_POLLIN;
+		sResult = BSD_POLLIN;
 	}else{
 		ReadConsoleInput(Handle, Record, 1, &dwCount);
 	}
@@ -72,7 +72,7 @@ ConPollMouse(HANDLE Handle, INPUT_RECORD *Record)
 	DWORD dwCount;
 
 	if (pmEvent->dwEventFlags == MOUSE_WHEELED){
-		sResult = WIN_POLLIN;
+		sResult = BSD_POLLIN;
 	}else{
 		ReadConsoleInput(Handle, Record, 1, &dwCount);
 	}
@@ -85,7 +85,7 @@ ConPollBufferSize(HANDLE Handle, INPUT_RECORD *Record, SHORT *Result)
 	DWORD dwCount;
 
 	if (!vfs_raise(WM_SIGNAL, CTRL_SIZE_EVENT, 0)){
-		*Result = WIN_POLLIN;
+		*Result = BSD_POLLIN;
 	}else{
 		ReadConsoleInput(Handle, Record, 1, &dwCount);
 		bResult = FALSE;
@@ -114,7 +114,7 @@ ConPollEvent(HANDLE Handle, INPUT_RECORD *Record, SHORT *Result)
 			ReadConsoleInput(Handle, Record, 1, &dwCount);
 			break;
 		default:
-			sResult = WIN_POLLERR;
+			sResult = BSD_POLLERR;
 			SetLastError(ERROR_IO_DEVICE);
 	}
 	*Result = sResult;
@@ -124,20 +124,20 @@ ConPollEvent(HANDLE Handle, INPUT_RECORD *Record, SHORT *Result)
 /****************************************************/
 
 BOOL 
-con_poll(WIN_TTY *Terminal, WIN_POLLFD *Info, DWORD *Result)
+con_poll(HANDLE Handle, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = TRUE;
 	DWORD dwCount = 0;
 	INPUT_RECORD iRecord;
-	SHORT sResult = WIN_POLLOUT;
-	SHORT sMask = Info->Events | WIN_POLLIGNORE;
+	SHORT sResult = BSD_POLLOUT;
+	SHORT sMask = Info->Events | BSD_POLLIGNORE;
 
 	if (*__Input || __Clipboard){		/* vim.exe */
-		sResult = WIN_POLLIN;
-	}else if (!PeekConsoleInput(Terminal->Input, &iRecord, 1, &dwCount)){
+		sResult = BSD_POLLIN;
+	}else if (!PeekConsoleInput(Handle, &iRecord, 1, &dwCount)){
 		bResult = FALSE;
 	}else if (dwCount){
-		bResult = ConPollEvent(Terminal->Input, &iRecord, &sResult);
+		bResult = ConPollEvent(Handle, &iRecord, &sResult);
 	}
 	if (Info->Result |= sResult & sMask){
 		*Result += 1;

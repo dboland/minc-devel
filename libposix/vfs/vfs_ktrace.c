@@ -83,23 +83,14 @@ vfs_ktrace(LPCWSTR Label, STRUCT_TYPE Type, PVOID Data)
 		case STRUCT_NAMEI:
 			vfs_NAMEI((WIN_NAMEIDATA *)Data, pszBuffer);
 			break;
-//		case STRUCT_DEVICE:
-//			vfs_DEVICE((WIN_DEVICE *)Data, pszBuffer);
-//			break;
-		case STRUCT_NETFLAGS:
-			vfs_NETFLAGS(*(LONG *)Data, pszBuffer);
+		case STRUCT_DEVICE:
+			vfs_DEVICE((WIN_DEVICE *)Data, pszBuffer);
 			break;
 		case STRUCT_TTY:
 			vfs_TTY((WIN_TTY *)Data, pszBuffer);
 			break;
 		case STRUCT_TASK:
 			vfs_TASK((WIN_TASK *)Data, pszBuffer);
-			break;
-		case STRUCT_CFDATA:
-			vfs_CFDATA((WIN_CFDATA *)Data, pszBuffer);
-			break;
-		case STRUCT_STATVFS:
-			vfs_STATVFS((WIN_STATVFS *)Data, pszBuffer);
 			break;
 		case STRUCT_ACL_OBJECT:
 			win_ACL_OBJECT((HANDLE)Data, OB_TYPE_FILE, pszBuffer);

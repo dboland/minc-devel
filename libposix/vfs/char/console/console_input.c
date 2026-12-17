@@ -36,7 +36,7 @@
 /****************************************************/
 
 DWORD 
-InputMode(DWORD Mode, WIN_TERMIO *Attribs)
+InputMode(DWORD Mode, BSD_TERMIO *Attribs)
 {
 	DWORD dwResult = Mode & ~CON_MODE_INPUT;
 
@@ -65,7 +65,7 @@ InputChar(CHAR C, DWORD KeyState, CHAR *Buffer)
 	return(TRUE);
 }
 BOOL 
-InputReturn(DWORD KeyState, WIN_TERMIO *Attribs, CHAR *Buffer)
+InputReturn(DWORD KeyState, BSD_TERMIO *Attribs, CHAR *Buffer)
 {
 	if (Attribs->IFlags & WIN_ICRNL){
 		InputChar('\n', KeyState, Buffer);
@@ -103,7 +103,7 @@ InputInsert(DWORD KeyState, CHAR *Buffer)
 	return(bResult);
 }
 BOOL 
-InputKey(KEY_EVENT_RECORD *Event, WIN_TERMIO *Attribs, CHAR *Buffer)
+InputKey(KEY_EVENT_RECORD *Event, CHAR *Buffer, DWORD Mode)
 {
 	BOOL bResult = TRUE;
 	CHAR CH = Event->uChar.AsciiChar;
@@ -113,8 +113,8 @@ InputKey(KEY_EVENT_RECORD *Event, WIN_TERMIO *Attribs, CHAR *Buffer)
 //WIN_ERR("[0x%x]", CH);
 	if (!Event->bKeyDown){
 		*Buffer = 0;
-	}else if (VK == VK_RETURN){
-		bResult = InputReturn(dwState, Attribs, Buffer);
+//	}else if (VK == VK_RETURN){
+//		bResult = InputReturn(dwState, Buffer, Mode);
 	}else if (VK == VK_TAB){
 		bResult = InputTabulator(dwState, Buffer);
 //	}else if (CH == CC_ETX){
@@ -137,7 +137,7 @@ InputKey(KEY_EVENT_RECORD *Event, WIN_TERMIO *Attribs, CHAR *Buffer)
 	return(bResult);
 }
 BOOL 
-InputBufferSize(WINDOW_BUFFER_SIZE_RECORD *Event)
+InputBufferSize(WINDOW_BUFFER_SIZE_RECORD *Event, DWORD Mode)
 {
 	BOOL bResult = TRUE;
 
@@ -149,7 +149,7 @@ InputBufferSize(WINDOW_BUFFER_SIZE_RECORD *Event)
 	return(bResult);
 }
 BOOL 
-InputMouse(MOUSE_EVENT_RECORD *Event, CHAR *Buffer)
+InputMouse(MOUSE_EVENT_RECORD *Event, CHAR *Buffer, DWORD Mode)
 {
 	BOOL bResult = TRUE;
 
@@ -163,7 +163,7 @@ InputMouse(MOUSE_EVENT_RECORD *Event, CHAR *Buffer)
 	return(bResult);
 }
 BOOL 
-InputReadEvent(HANDLE Handle, WIN_TERMIO *Attribs, CHAR *Buffer)
+InputReadEvent(HANDLE Handle, CHAR *Buffer, DWORD Mode)
 {
 	BOOL bResult = FALSE;
 	INPUT_RECORD iRecord;
@@ -174,13 +174,13 @@ InputReadEvent(HANDLE Handle, WIN_TERMIO *Attribs, CHAR *Buffer)
 		WIN_ERR("ReadConsoleInput(%d): %s\n", Handle, win_strerror(GetLastError()));
 	}else switch (iRecord.EventType){
 		case KEY_EVENT:
-			bResult = InputKey(&iRecord.KeyEvent, Attribs, Buffer);
+			bResult = InputKey(&iRecord.KeyEvent, Buffer, Mode);
 			break;
 		case WINDOW_BUFFER_SIZE_EVENT:
-			bResult = InputBufferSize(&iRecord.WindowBufferSizeEvent);
+			bResult = InputBufferSize(&iRecord.WindowBufferSizeEvent, Mode);
 			break;
 		case MOUSE_EVENT:
-			bResult = InputMouse(&iRecord.MouseEvent, Buffer);
+			bResult = InputMouse(&iRecord.MouseEvent, Buffer, Mode);
 			break;
 		case FOCUS_EVENT:
 		case MENU_EVENT:
@@ -193,7 +193,7 @@ InputReadEvent(HANDLE Handle, WIN_TERMIO *Attribs, CHAR *Buffer)
 	return(bResult);
 }
 BOOL 
-InputReadLine(HANDLE Handle, WIN_TERMIO *Attribs, CHAR *Buffer)
+InputReadLine(HANDLE Handle, CHAR *Buffer, DWORD Mode)
 {
 	BOOL bResult = FALSE;
 	LONG lCount = 0;
@@ -203,12 +203,12 @@ InputReadLine(HANDLE Handle, WIN_TERMIO *Attribs, CHAR *Buffer)
 		WIN_ERR("ReadFile(%d): %s\n", Handle, win_strerror(GetLastError()));
 	}else if (lCount > 0){
 		lCount--;
-		if (Attribs->LFlags & WIN_ISIG){	/* ENABLE_PROCESSED_INPUT */
+		if (Mode & ENABLE_PROCESSED_INPUT){	/* ENABLE_PROCESSED_INPUT */
 			Buffer[lCount--] = 0;		/* remove NL, leave CR */
 		}
-		if (Attribs->IFlags & WIN_ICRNL){
-			Buffer[lCount] = '\n';		/* replace CR (ftp.exe) */
-		}
+//		if (Attribs->IFlags & WIN_ICRNL){
+//			Buffer[lCount] = '\n';		/* replace CR (ftp.exe) */
+//		}
 		bResult = TRUE;
 	}
 	__Input = Buffer;
@@ -242,7 +242,7 @@ InputReadClipboard(CHAR *Buffer)
 	return(bResult);
 }
 BOOL 
-InputWaitChar(HANDLE Handle, WIN_TERMIO *Attribs, LPSTR Buffer)
+InputWaitChar(HANDLE Handle, LPSTR Buffer, DWORD Mode)
 {
 	BOOL bResult = FALSE;
 	DWORD dwStatus;
@@ -250,10 +250,10 @@ InputWaitChar(HANDLE Handle, WIN_TERMIO *Attribs, LPSTR Buffer)
 	dwStatus = WaitForSingleObjectEx(Handle, INFINITE, TRUE);
 	if (dwStatus == WAIT_FAILED){
 		SetLastError(ERROR_IO_PENDING);
-	}else if (Attribs->LFlags & WIN_ICANON){		/* ENABLE_LINE_INPUT */
-		bResult = InputReadLine(Handle, Attribs, Buffer);
+	}else if (Mode & ENABLE_LINE_INPUT){
+		bResult = InputReadLine(Handle, Buffer, Mode);
 	}else{
-		bResult = InputReadEvent(Handle, Attribs, Buffer);
+		bResult = InputReadEvent(Handle, Buffer, Mode);
 	}
 	return(bResult);
 }
@@ -261,16 +261,17 @@ InputWaitChar(HANDLE Handle, WIN_TERMIO *Attribs, LPSTR Buffer)
 /****************************************************/
 
 BOOL 
-con_read(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
+input_read(WIN_TASK *Task, HANDLE Handle, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
 	CHAR C = 0;
 	DWORD dwResult = 0;
 	LONG lSize = Size;
-	WIN_TERMIO *pwAttribs = &Terminal->Attribs;
-	HANDLE hInput = Terminal->Input;
+	DWORD dwMode;
 
-	while (!bResult){
+	if (!GetConsoleMode(Handle, &dwMode)){
+		return(FALSE);
+	}else while (!bResult){
 		if (lSize < 1){
 			bResult = TRUE;
 		}else if (C = *__Input){
@@ -283,7 +284,7 @@ con_read(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Res
 			bResult = TRUE;
 		}else if (__Clipboard){
 			InputReadClipboard(__INPUT_BUF);
-		}else if (!InputWaitChar(hInput, pwAttribs, __INPUT_BUF)){
+		}else if (!InputWaitChar(Handle, __INPUT_BUF, dwMode)){
 			break;
 		}else if (proc_poll(Task)){
 			break;

@@ -33,7 +33,7 @@
 /****************************************************/
 
 BOOL 
-pollfd_win(WIN_TASK *Task, WIN_VNODE *Nodes[], WIN_POLLFD *Info[], struct pollfd fds[], nfds_t nfds)
+pollfd_win(WIN_TASK *Task, WIN_VNODE *Nodes[], BSD_POLLFD *Info[], struct pollfd fds[], nfds_t nfds)
 {
 	nfds_t i = 0;
 	int count = 0;
@@ -49,7 +49,7 @@ pollfd_win(WIN_TASK *Task, WIN_VNODE *Nodes[], WIN_POLLFD *Info[], struct pollfd
 			fds->revents = POLLNVAL;
 		}else if (fd >= 0 && fds->events && pvNodes[fd].Access){
 			Nodes[count] = &pvNodes[fd];
-			Info[count] = (WIN_POLLFD *)fds;
+			Info[count] = (BSD_POLLFD *)fds;
 			count++;
 		}
 		i++;
@@ -66,7 +66,7 @@ int
 __poll(WIN_TASK *Task, struct pollfd fds[], nfds_t nfds, DWORD *TimeOut)
 {
 	int result = 0;
-	WIN_POLLFD *fdVector[WSA_MAXIMUM_WAIT_EVENTS + 1];
+	BSD_POLLFD *fdVector[WSA_MAXIMUM_WAIT_EVENTS + 1];
 	WIN_VNODE *vnVector[WSA_MAXIMUM_WAIT_EVENTS + 1];
 	DWORD dwResult = 0;
 

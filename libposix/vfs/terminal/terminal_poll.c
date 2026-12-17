@@ -33,27 +33,19 @@
 /****************************************************/
 
 BOOL 
-tty_poll(WIN_TTY *Terminal, WIN_POLLFD *Info, DWORD *Result)
+tty_poll(WIN_TTY *Terminal, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = TRUE;
-	SHORT sResult = WIN_POLLERR;
-	SHORT sMask = Info->Events | WIN_POLLIGNORE;
-	DWORD dwSize = 0;
-	DWORD dwCount = 0;
 
-	if (*__Input || __Clipboard){		/* nano.exe */
-		sResult = WIN_POLLIN;
-	}else if (!GetMailslotInfo(Terminal->Input, NULL, &dwSize, &dwCount, NULL)){
-		bResult = FALSE;
-	}else if (dwSize == MAILSLOT_NO_MESSAGE){
-		sResult = WIN_POLLOUT;
-	}else if (dwSize){
-		sResult = WIN_POLLOUT | WIN_POLLIN;
-	}else{
-		sResult = 0;
-	}
-	if (Info->Result = sMask & sResult){
-		*Result += 1;
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = con_poll(Terminal->Input, Info, Result);
+			break;
+		case FS_TYPE_PDO:
+			bResult = pty_poll(Terminal->Input, Info, Result);
+			break;
+		default:
+			SetLastError(ERROR_BAD_DEVICE);
 	}
 	return(bResult);
 }

@@ -45,10 +45,6 @@ char_fstat(WIN_VNODE *Node, WIN_VATTR *Result)
 		case DEV_TYPE_SCREEN:
 			bResult = disk_fstat(Node, Result);
 			break;
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = pdo_fstat(Node, Result);
-			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
 	}

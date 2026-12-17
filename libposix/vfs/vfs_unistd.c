@@ -70,7 +70,6 @@ vfs_close(WIN_VNODE *Node)
 			bResult = char_close(Node);
 			break;
 		case FS_TYPE_TERMINAL:
-		case FS_TYPE_MAILSLOT:
 		case FS_TYPE_PDO:
 			bResult = pdo_close(Node);
 			break;
@@ -111,14 +110,11 @@ vfs_read(WIN_TASK *Task, WIN_VNODE *Node, LPVOID Buffer, DWORD Size, DWORD *Resu
 		case FS_TYPE_PIPE:
 			bResult = pipe_read(Task, Node, Buffer, Size, Result);
 			break;
-		case FS_TYPE_MAILSLOT:
-			bResult = pty_read(DEVICE(Node->DeviceId), Buffer, Size, Result);
-			break;
 		case FS_TYPE_CHAR:
-			bResult = char_read(Task, Node, Buffer, Size, Result);
+			bResult = char_read(Node, Buffer, Size, Result);
 			break;
 		case FS_TYPE_PDO:
-			bResult = pdo_read(Task, DEVICE(Node->DeviceId), Buffer, Size, Result);
+			bResult = pdo_read(DEVICE(Node->DeviceId), Buffer, Size, Result);
 			break;
 		case FS_TYPE_TERMINAL:
 			bResult = tty_read(Task, TERMINAL(Node->Index), Buffer, Size, Result);
@@ -140,17 +136,17 @@ vfs_write(WIN_VNODE *Node, LPCVOID Buffer, DWORD Size, DWORD *Result)
 		case FS_TYPE_PIPE:
 			bResult = pipe_write(Node, Buffer, Size, Result);
 			break;
-		case FS_TYPE_MAILSLOT:
-			bResult = pty_write(DEVICE(Node->DeviceId), Buffer, Size, Result);
-			break;
 		case FS_TYPE_CHAR:
 			bResult = char_write(Node, Buffer, Size, Result);
 			break;
-		case FS_TYPE_TERMINAL:
-			bResult = tty_write(TERMINAL(Node->Index), Buffer, Size, Result);
+		case FS_TYPE_PDO:
+			bResult = pdo_write(DEVICE(Node->DeviceId), Buffer, Size, Result);
 			break;
 		case FS_TYPE_WINSOCK:
 			bResult = ws2_write(Node, Buffer, Size, Result);
+			break;
+		case FS_TYPE_TERMINAL:
+			bResult = tty_write(TERMINAL(Node->Index), Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
@@ -189,7 +185,7 @@ vfs_pread(WIN_TASK *Task, WIN_VNODE *Node, LPVOID Buffer, DWORD Size, DWORDLONG 
 			SetLastError(ERROR_PIPE_CONNECTED);
 			break;
 		case FS_TYPE_PDO:
-			bResult = pdo_read(Task, DEVICE(Node->DeviceId), Buffer, Size, Result);
+			bResult = pdo_read(DEVICE(Node->DeviceId), Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
@@ -441,15 +437,12 @@ vfs_revoke(WIN_VNODE *Node)
 	if (!win_group_member(&SidAdmins)){
 		SetLastError(ERROR_PRIVILEGE_NOT_HELD);
 	}else switch (Node->FSType){
-		case FS_TYPE_CHAR:
-			bResult = char_revoke(TERMINAL(Node->Index));
-			break;
 		case FS_TYPE_PDO:
 			bResult = pdo_revoke(DEVICE(Node->DeviceId));
 			break;
-//		case FS_TYPE_MAILSLOT:
-//			bResult = pty_revoke(DEVICE(Node->DeviceId), TERMINAL(Node->Index));
-//			break;
+		case FS_TYPE_TERMINAL:
+			bResult = tty_revoke(TERMINAL(Node->Index));
+			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
 	}

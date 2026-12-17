@@ -33,10 +33,10 @@
 /****************************************************/
 
 BOOL 
-disk_poll(HANDLE Handle, WIN_POLLFD *Info, DWORD *Result)
+disk_poll(HANDLE Handle, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = TRUE;
-	SHORT sResult = WIN_POLLIN;
+	SHORT sResult = BSD_POLLIN;
 
 	if (Info->Result = sResult & Info->Events){
 		*Result += 1;

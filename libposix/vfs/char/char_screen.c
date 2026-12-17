@@ -33,7 +33,7 @@
 /****************************************************/
 
 BOOL 
-screen_TIOCGWINSZ(HANDLE Handle, WIN_WINSIZE *Result)
+screen_TIOCGWINSZ(HANDLE Handle, BSD_WINSIZE *Result)
 {
 	CONSOLE_SCREEN_BUFFER_INFO sbInfo;
 	BOOL bResult = FALSE;
@@ -50,7 +50,7 @@ screen_TIOCGWINSZ(HANDLE Handle, WIN_WINSIZE *Result)
 	return(bResult);
 }
 BOOL 
-screen_TIOCSWINSZ(HANDLE Handle, WIN_WINSIZE *WinSize)
+screen_TIOCSWINSZ(HANDLE Handle, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
 	COORD cSize = {WinSize->Column, WinSize->Row};
@@ -69,11 +69,11 @@ screen_TIOCSWINSZ(HANDLE Handle, WIN_WINSIZE *WinSize)
 /****************************************************/
 
 BOOL 
-screen_poll(HANDLE Handle, WIN_POLLFD *Info, DWORD *Result)
+screen_poll(HANDLE Handle, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = TRUE;
-	SHORT sResult = WIN_POLLOUT;	/* ssh.exe */
-	SHORT sMask = Info->Events | WIN_POLLIGNORE;
+	SHORT sResult = BSD_POLLOUT;	/* ssh.exe */
+	SHORT sMask = Info->Events | BSD_POLLIGNORE;
 
 	if (Info->Result |= sResult & sMask){
 		*Result += 1;

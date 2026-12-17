@@ -51,7 +51,7 @@ openpt_posix(WIN_TASK *Task, const char *name, int flags, ...)
 /****************************************************/
 
 int 
-term_TIOCGWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
+term_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	int result = 0;
 
@@ -61,7 +61,7 @@ term_TIOCGWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 	return(result);
 }
 int 
-term_TIOCSWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
+term_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	int result = 0;
 
@@ -91,7 +91,7 @@ term_TIOCDRAIN(WIN_VNODE *Node)
 	return(result);
 }
 int 
-term_TIOCGETA(WIN_VNODE *Node, WIN_TERMIO *Attribs)
+term_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Attribs)
 {
 	int result = 0;
 
@@ -103,7 +103,7 @@ term_TIOCGETA(WIN_VNODE *Node, WIN_TERMIO *Attribs)
 	return(result);
 }
 int 
-term_TIOCSETA(WIN_TASK *Task, WIN_VNODE *Node, WIN_TERMIO *Attribs)
+term_TIOCSETA(WIN_TASK *Task, WIN_VNODE *Node, BSD_TERMIO *Attribs)
 {
 	int result = 0;
 
@@ -118,7 +118,7 @@ term_TIOCSETA(WIN_TASK *Task, WIN_VNODE *Node, WIN_TERMIO *Attribs)
 	return(result);
 }
 int 
-term_TIOCSETAW(WIN_TASK *Task, WIN_VNODE *Node, WIN_TERMIO *Attribs)
+term_TIOCSETAW(WIN_TASK *Task, WIN_VNODE *Node, BSD_TERMIO *Attribs)
 {
 	int result = 0;
 
@@ -133,7 +133,7 @@ term_TIOCSETAW(WIN_TASK *Task, WIN_VNODE *Node, WIN_TERMIO *Attribs)
 	return(result);
 }
 int 
-term_TIOCSETAF(WIN_TASK *Task, WIN_VNODE *Node, WIN_TERMIO *Attribs)
+term_TIOCSETAF(WIN_TASK *Task, WIN_VNODE *Node, BSD_TERMIO *Attribs)
 {
 	int result = 0;
 
@@ -159,14 +159,14 @@ term_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task)
 		result -= errno_posix(GetLastError());
 	}else{
 		pwTerminal = TERMINAL(Task->TerminalId);
-		Node->Index = pwTerminal->Index;
-		Node->Event = pwTerminal->Event;
-		Node->FSType = pwTerminal->FSType;
+		Node->Event = pwTerminal->Event;	/* polling (vim.exe) */
+		Node->FSType = FS_TYPE_TERMINAL;
+//vfs_ktrace(L"term_TIOCSCTTY", STRUCT_TTY, pwTerminal);
 	}
 	return(result);
 }
 int 
-term_PTMGET(WIN_VNODE *Node, WIN_TASK *Task, WIN_PTMGET *Result)
+term_PTMGET(WIN_VNODE *Node, WIN_TASK *Task, BSD_PTMGET *Result)
 {
 	int result = 0;
 	WIN_DEVICE *pwDevice;
@@ -211,7 +211,7 @@ term_TIOCGPGRP(WIN_VNODE *Node, UINT *Result)
 int 
 term_TIOCGETD(UINT *Result)
 {
-//	*Result = (__CTTY->Mode.Input & ENABLE_LINE_INPUT);
+	*Result = TTYDISC;	/* stty.exe -a */
 	return(0);
 }
 int 
@@ -255,28 +255,28 @@ term_ioctl(WIN_TASK *Task, int fd, unsigned long request, va_list args)
 			result = term_TIOCDRAIN(pvNode);
 			break;
 		case PTMGET:
-			result = term_PTMGET(pvNode, Task, va_arg(args, WIN_PTMGET *));
+			result = term_PTMGET(pvNode, Task, va_arg(args, BSD_PTMGET *));
 			break;
 		case TIOCSCTTY:
 			result = term_TIOCSCTTY(pvNode, Task);
 			break;
 		case TIOCGETA:
-			result = term_TIOCGETA(pvNode, va_arg(args, WIN_TERMIO *));
+			result = term_TIOCGETA(pvNode, va_arg(args, BSD_TERMIO *));
 			break;
 		case TIOCGWINSZ:
-			result = term_TIOCGWINSZ(pvNode, va_arg(args, WIN_WINSIZE *));
+			result = term_TIOCGWINSZ(pvNode, va_arg(args, BSD_WINSIZE *));
 			break;
 		case TIOCSWINSZ:
-			result = term_TIOCSWINSZ(pvNode, va_arg(args, WIN_WINSIZE *));
+			result = term_TIOCSWINSZ(pvNode, va_arg(args, BSD_WINSIZE *));
 			break;
 		case TIOCSETA:
-			result = term_TIOCSETA(Task, pvNode, va_arg(args, WIN_TERMIO *));
+			result = term_TIOCSETA(Task, pvNode, va_arg(args, BSD_TERMIO *));
 			break;
 		case TIOCSETAW:
-			result = term_TIOCSETAW(Task, pvNode, va_arg(args, WIN_TERMIO *));
+			result = term_TIOCSETAW(Task, pvNode, va_arg(args, BSD_TERMIO *));
 			break;
 		case TIOCSETAF:
-			result = term_TIOCSETAF(Task, pvNode, va_arg(args, WIN_TERMIO *));
+			result = term_TIOCSETAF(Task, pvNode, va_arg(args, BSD_TERMIO *));
 			break;
 		case TIOCSPGRP:
 			result = term_TIOCSPGRP(pvNode, va_arg(args, UINT *));

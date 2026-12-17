@@ -33,15 +33,11 @@
 /****************************************************/
 
 BOOL 
-char_TIOCGWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
+char_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
-			break;
 		case DEV_TYPE_SCREEN:
 			bResult = screen_TIOCGWINSZ(Node->Handle, WinSize);
 			break;
@@ -51,15 +47,11 @@ char_TIOCGWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 	return(bResult);
 }
 BOOL 
-char_TIOCSWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
+char_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
-			break;
 		case DEV_TYPE_SCREEN:
 			bResult = screen_TIOCSWINSZ(Node->Handle, WinSize);
 			break;
@@ -69,15 +61,11 @@ char_TIOCSWINSZ(WIN_VNODE *Node, WIN_WINSIZE *WinSize)
 	return(bResult);
 }
 BOOL 
-char_TIOCSETA(WIN_VNODE *Node, WIN_TERMIO *Attribs)
+char_TIOCSETA(WIN_VNODE *Node, BSD_TERMIO *Attribs)
 {
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCSETA(TERMINAL(Node->Index), Attribs);
-			break;
 		case DEV_TYPE_INPUT:
 			bResult = SetConsoleMode(Node->Handle, InputMode(0, Attribs));
 			break;
@@ -95,15 +83,8 @@ char_TIOCFLUSH(WIN_VNODE *Node)
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCFLUSH(TERMINAL(Node->Index));
-			break;
 		case DEV_TYPE_INPUT:
-			bResult = FlushConsoleInputBuffer(Node->Handle);
-			break;
-		case DEV_TYPE_PCCOM:
-			bResult = TRUE;
+			bResult = input_TIOCFLUSH(Node->Handle);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -116,33 +97,8 @@ char_TIOCDRAIN(WIN_VNODE *Node)
 	BOOL bResult = FALSE;
 
 	switch (Node->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCDRAIN(TERMINAL(Node->Index));
-			break;
 		case DEV_TYPE_SCREEN:
 			bResult = TRUE;		/* CONOUT$ not buffered */
-			break;
-		case DEV_TYPE_PCCOM:
-			bResult = TRUE;
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(bResult);
-}
-BOOL 
-char_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
-{
-	BOOL bResult = FALSE;
-
-	switch (Device->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			Terminal->GroupId = Task->GroupId;	/* ksh.exe */
-			bResult = TRUE;
-			break;
-		case DEV_TYPE_PTY:
-			bResult = con_TIOCSCTTY(Terminal, Device, Task);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);

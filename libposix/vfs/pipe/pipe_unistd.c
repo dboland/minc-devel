@@ -53,10 +53,11 @@ BOOL
 pipe_read(WIN_TASK *Task, WIN_VNODE *Node, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
+	OVERLAPPED ovl = {0, 0, 0, 0, Node->Event};
 
 	switch (Node->FileType){
 		case WIN_VCHR:
-			bResult = ReadFile(Node->Handle, Buffer, Size, Result, NULL);
+			bResult = ReadFile(Node->Handle, Buffer, Size, Result, &ovl);
 			break;
 		case WIN_VSOCK:
 			bResult = sock_read(Task, Node, Buffer, Size, Result);

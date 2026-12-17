@@ -33,20 +33,20 @@
 /****************************************************/
 
 BOOL 
-mail_poll(WIN_DEVICE *Device, WIN_POLLFD *Info, DWORD *Result)
+mailslot_poll(HANDLE Handle, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = TRUE;
-	SHORT sResult = WIN_POLLERR;
-	SHORT sMask = Info->Events | WIN_POLLIGNORE;
+	SHORT sResult = BSD_POLLERR;
+	SHORT sMask = Info->Events | BSD_POLLIGNORE;
 	DWORD dwSize = 0;
 	DWORD dwCount = 0;
 
-	if (!GetMailslotInfo(Device->Input, NULL, &dwSize, &dwCount, NULL)){
+	if (!GetMailslotInfo(Handle, NULL, &dwSize, &dwCount, NULL)){
 		bResult = FALSE;
 	}else if (dwSize == MAILSLOT_NO_MESSAGE){
-		sResult = WIN_POLLOUT;
+		sResult = BSD_POLLOUT;
 	}else if (dwSize){
-		sResult = WIN_POLLOUT | WIN_POLLIN;
+		sResult = BSD_POLLOUT | BSD_POLLIN;
 	}else{
 		sResult = 0;
 	}
