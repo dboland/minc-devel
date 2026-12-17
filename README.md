@@ -51,7 +51,7 @@ similar but even better is really good.
 just Ethernet or WLAN are awesome, as I have a WWAN Sierra modem so that 
 being detected as ndis14 in **ifconfig** is super cool.
 
-And some more reasons from other users:
+And some more reasons from others:
 
 * I prefer it to Cygwin and MSYS2, because it offers a tidy offline 
 installer, vs. the messy online-only package manager Cygwin uses as 
@@ -119,5 +119,5 @@ code. It is really satisfying seeing you own code run.
 4. **Don't break userspace**. This one has been made famous by Linus 
 Torvalds, creator of Linux. It means that the kernel has to keep supporting 
 software that was created in the past. It is also known as 'backward 
-compatibility' and is the reason why Microsoft Windows is still the most 
-used operating system in the world.
+compatibility' and is the reason why Microsoft Windows still is, and Linux 
+became the most used operating system in the world.

@@ -41,12 +41,12 @@ InputMode(DWORD Mode, BSD_TERMIO *Attribs)
 	DWORD dwResult = Mode & ~CON_MODE_INPUT;
 
 	dwResult |= ENABLE_WINDOW_INPUT;
-	if (Attribs->LFlags & WIN_ECHO){
+	if (Attribs->LFlags & BSD_ECHO){
 		dwResult |= ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT;	/* ftp.exe */
-	}else if (Attribs->LFlags & WIN_ICANON){
+	}else if (Attribs->LFlags & BSD_ICANON){
 		dwResult |= ENABLE_LINE_INPUT;
 	}
-	if (Attribs->LFlags & WIN_ISIG){
+	if (Attribs->LFlags & BSD_ISIG){
 		dwResult |= ENABLE_PROCESSED_INPUT;
 	}
 	return(dwResult);
@@ -62,16 +62,6 @@ InputChar(CHAR C, DWORD KeyState, CHAR *Buffer)
 	}
 	*Buffer++ = C;
 	*Buffer = 0;
-	return(TRUE);
-}
-BOOL 
-InputReturn(DWORD KeyState, BSD_TERMIO *Attribs, CHAR *Buffer)
-{
-	if (Attribs->IFlags & WIN_ICRNL){
-		InputChar('\n', KeyState, Buffer);
-	}else{
-		InputChar('\r', KeyState, Buffer);
-	}
 	return(TRUE);
 }
 BOOL 
@@ -203,12 +193,9 @@ InputReadLine(HANDLE Handle, CHAR *Buffer, DWORD Mode)
 		WIN_ERR("ReadFile(%d): %s\n", Handle, win_strerror(GetLastError()));
 	}else if (lCount > 0){
 		lCount--;
-		if (Mode & ENABLE_PROCESSED_INPUT){	/* ENABLE_PROCESSED_INPUT */
+		if (Mode & ENABLE_PROCESSED_INPUT){
 			Buffer[lCount--] = 0;		/* remove NL, leave CR */
 		}
-//		if (Attribs->IFlags & WIN_ICRNL){
-//			Buffer[lCount] = '\n';		/* replace CR (ftp.exe) */
-//		}
 		bResult = TRUE;
 	}
 	__Input = Buffer;

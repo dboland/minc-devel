@@ -33,6 +33,27 @@
 /****************************************************/
 
 BOOL 
+TTYGetString(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
+{
+	BOOL bResult = FALSE;
+	DWORD dwCount;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = input_read(Task, Terminal->Input, Buffer, Size, Result);
+			break;
+		case FS_TYPE_PDO:
+			bResult = pty_read(Terminal, Buffer, Size, Result);
+			break;
+//		case DEV_TYPE_PCCOM:
+//			bResult = pdo_read(DEVICE(Terminal->DeviceId), Buffer, Size, Result);
+//			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
 TTYPutString(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size)
 {
 	BOOL bResult = FALSE;
@@ -58,7 +79,7 @@ TTYLineFeed(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 {
 	UINT oFlags = Attribs->OFlags;
 //	UINT lFlags = Attribs->LFlags;
-	UINT uiFlags = WIN_OPOST | WIN_ONLCR;
+	UINT uiFlags = BSD_OPOST | BSD_ONLCR;
 	DWORD dwCount;
 	BOOL bResult;
 
@@ -73,7 +94,7 @@ BOOL
 TTYCarriageReturn(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 {
 	BOOL bResult;
-	UINT uiFlags = WIN_OPOST | WIN_OCRNL;
+	UINT uiFlags = BSD_OPOST | BSD_OCRNL;
 	DWORD dwCount;
 
 	if ((Attribs->OFlags & uiFlags) == uiFlags){
@@ -89,22 +110,25 @@ TTYCarriageReturn(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 BOOL 
 tty_read(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
-	BOOL bResult = FALSE;
-	DWORD dwCount;
+	BOOL bResult = TRUE;
+	UINT uiFlags = Terminal->Attribs.IFlags;
+	DWORD dwResult = 0;
+	LONG lSize;
+	UCHAR C;
 
-	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
-			bResult = input_read(Task, Terminal->Input, Buffer, Size, Result);
-			break;
-		case FS_TYPE_PDO:
-			bResult = pty_read(Terminal, Buffer, Size, Result);
-			break;
-//		case DEV_TYPE_PCCOM:
-//			bResult = pdo_read(DEVICE(Terminal->DeviceId), Buffer, Size, Result);
-//			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	if (!TTYGetString(Task, Terminal, Buffer, Size, &lSize)){
+		return(FALSE);
+	}else while (lSize--){
+		C = *Buffer;
+		if (C == CC_CR){
+			if (uiFlags & BSD_ICRNL){	/* ftp.exe */
+				*Buffer = CC_LF;
+			}
+		}
+		Buffer++;
+		dwResult++;
 	}
+	*Result = dwResult;
 	return(bResult);
 }
 BOOL 

@@ -53,66 +53,66 @@
 
 /* sys/termios.h */
 
-#define WIN_ECHO	0x00000008
-#define WIN_ISIG	0x00000080
-#define WIN_ICANON	0x00000100
+#define BSD_ECHO	0x00000008
+#define BSD_ISIG	0x00000080
+#define BSD_ICANON	0x00000100
 
 /* line In */
 
-#define WIN_IGNBRK	0x00000001      /* ignore BREAK condition */
-#define WIN_BRKINT	0x00000002      /* map BREAK to SIGINT */
-#define WIN_IXON	0x00000200	/* enable output flow control */
-#define WIN_IXOFF	0x00000400	/* enable input flow control */
-#define WIN_INLCR	0x00000040	/* Ye Olde TTY had separate key for CR */
-#define WIN_ICRNL	0x00000100	/* map CR to NL (ala CRMOD) */
-#define WIN_IEXTEN	0x00000400      /* enable DISCARD and LNEXT */
+#define BSD_IGNBRK	0x00000001      /* ignore BREAK condition */
+#define BSD_BRKINT	0x00000002      /* map BREAK to SIGINT */
+#define BSD_IXON	0x00000200	/* enable output flow control */
+#define BSD_IXOFF	0x00000400	/* enable input flow control */
+#define BSD_INLCR	0x00000040	/* Ye Olde TTY had separate key for CR */
+#define BSD_ICRNL	0x00000100	/* map CR to NL (ala CRMOD) */
+#define BSD_IEXTEN	0x00000400      /* enable DISCARD and LNEXT */
 
 /* line Out */
 
-#define WIN_OPOST	0x00000001	/* enable following output processing */
-#define WIN_ONLCR	0x00000002	/* map NL to CR-NL (ala CRMOD) */
-#define WIN_OXTABS	0x00000004	/* expand tabs to spaces */
-#define WIN_OCRNL	0x00000010	/* map CR to NL */
+#define BSD_OPOST	0x00000001	/* enable following output processing */
+#define BSD_ONLCR	0x00000002	/* map NL to CR-NL (ala CRMOD) */
+#define BSD_OXTABS	0x00000004	/* expand tabs to spaces */
+#define BSD_OCRNL	0x00000010	/* map CR to NL */
 
 /* Control */
 
-#define WIN_CS8		0x00000300      /* 8 bits */
-#define WIN_CREAD	0x00000800      /* enable receiver */
-#define WIN_HUPCL	0x00004000      /* hang up on last close */
+#define BSD_CS8		0x00000300      /* 8 bits */
+#define BSD_CREAD	0x00000800      /* enable receiver */
+#define BSD_HUPCL	0x00004000      /* hang up on last close */
 
-#define WIN_POSIX_VDISABLE	(0377)
+#define BSD_POSIX_VDISABLE	(0377)
 
 /* standard speeds */
 
-#define WIN_B9600	9600
+#define BSD_B9600	9600
 
 /* sys/ttydefaults.h (stty.exe -a) */
 
-#define WIN_TTYDEF_IFLAG	(WIN_BRKINT | WIN_ICRNL)
-#define WIN_TTYDEF_OFLAG	(WIN_OPOST | WIN_ONLCR | WIN_OXTABS)
-#define WIN_TTYDEF_LFLAG	(WIN_ECHO | WIN_ICANON | WIN_ISIG | WIN_IEXTEN)
-#define WIN_TTYDEF_CFLAG	(WIN_CREAD | WIN_CS8 | WIN_HUPCL)
-#define WIN_TTYDEF_SPEED	(WIN_B9600)
+#define BSD_TTYDEF_IFLAG	(BSD_BRKINT | BSD_ICRNL)
+#define BSD_TTYDEF_OFLAG	(BSD_OPOST | BSD_ONLCR | BSD_OXTABS)
+#define BSD_TTYDEF_LFLAG	(BSD_ECHO | BSD_ICANON | BSD_ISIG | BSD_IEXTEN)
+#define BSD_TTYDEF_CFLAG	(BSD_CREAD | BSD_CS8 | BSD_HUPCL)
+#define BSD_TTYDEF_SPEED	(BSD_B9600)
 
 #define CTRL(x) (x&037)
-#define WIN_CEOF            CTRL('d')
-#define WIN_CEOL            ((unsigned char)'\377') /* XXX avoid _POSIX_VDISABLE */
-#define WIN_CERASE          010
-#define WIN_CINTR           CTRL('c')
-#define WIN_CSTATUS         ((unsigned char)'\377') /* XXX avoid _POSIX_VDISABLE */
-#define WIN_CKILL           CTRL('u')
-#define WIN_CMIN            1
-#define WIN_CQUIT           034             /* FS, ^\ */
-#define WIN_CSUSP           CTRL('z')
-#define WIN_CTIME           0
-#define WIN_CDSUSP          CTRL('y')
-#define WIN_CSTART          CTRL('q')
-#define WIN_CSTOP           CTRL('s')
-#define WIN_CLNEXT          CTRL('v')
-#define WIN_CDISCARD        CTRL('o')
-#define WIN_CWERASE         CTRL('w')
-#define WIN_CREPRINT        CTRL('r')
-#define WIN_CEOT            CEOF
+#define BSD_CEOF            CTRL('d')
+#define BSD_CEOL            ((unsigned char)'\377') /* XXX avoid _POSIX_VDISABLE */
+#define BSD_CERASE          010
+#define BSD_CINTR           CTRL('c')
+#define BSD_CSTATUS         ((unsigned char)'\377') /* XXX avoid _POSIX_VDISABLE */
+#define BSD_CKILL           CTRL('u')
+#define BSD_CMIN            1
+#define BSD_CQUIT           034             /* FS, ^\ */
+#define BSD_CSUSP           CTRL('z')
+#define BSD_CTIME           0
+#define BSD_CDSUSP          CTRL('y')
+#define BSD_CSTART          CTRL('q')
+#define BSD_CSTOP           CTRL('s')
+#define BSD_CLNEXT          CTRL('v')
+#define BSD_CDISCARD        CTRL('o')
+#define BSD_CWERASE         CTRL('w')
+#define BSD_CREPRINT        CTRL('r')
+#define BSD_CEOT            CEOF
 
 /* sys/ttycom.h */
 

@@ -60,7 +60,7 @@
 #define DEV_BUS_FDC		DEV_BUS_ISA		/* Floppy Disk controller bus */
 #define DEV_BUS_UART		24			/* Universal Asynchronous Receiver-Transmitter bus */
 #define DEV_BUS_USB		DEV_BUS_UART		/* Universal Serial Bus */
-#define DEV_BUS_IDE		16			/* Integrated Disk Electronics bus */
+#define DEV_BUS_IDE		16			/* Integrated Drive Electronics bus */
 #define DEV_BUS_WDC		DEV_BUS_IDE		/* Hard Disk Controller bus */
 #define DEV_BUS_SCSI		8			/* Small Computer System Interface bus  */
 #define DEV_BUS_HID		DEV_BUS_SCSI		/* Human Interface Device bus */

@@ -30,16 +30,16 @@
 
 #include <wincon.h>
 
-#define CON_MODE_SCREEN	ENABLE_PROCESSED_OUTPUT
+#define CON_MODE_SCREEN	(ENABLE_PROCESSED_OUTPUT)
 
 /****************************************************/
 
 DWORD 
 ScreenMode(DWORD Mode, BSD_TERMIO *Attribs)
 {
-	DWORD dwResult = Mode & ~(CON_MODE_SCREEN);
+	DWORD dwResult = Mode & ~CON_MODE_SCREEN;
 
-	if (Attribs->OFlags & WIN_OXTABS){
+	if (Attribs->OFlags & BSD_OXTABS){
 		dwResult |= ENABLE_PROCESSED_OUTPUT;
 	}
 	return(dwResult);

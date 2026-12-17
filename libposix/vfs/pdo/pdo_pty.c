@@ -62,8 +62,9 @@ pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
 	if (!Terminal){
 		return(FALSE);
 	}else if (CreatePipe(&Terminal->Input, &hOutput, &sa, WIN_MAX_INPUT)){
-		Terminal->Output = Device->Output;
 		Terminal->Event = Device->Event;
+		/* cross-connect the outputs */
+		Terminal->Output = Device->Output;
 		Device->Output = hOutput;
 		Terminal->SessionId = Task->SessionId;
 		Terminal->GroupId = Task->GroupId;
