@@ -41,7 +41,6 @@ pty_PTMGET(WIN_TTY *Terminal, WIN_DEVICE *Device, BSD_PTMGET *Result)
 	if (!Terminal){
 		return(FALSE);
 	}else if (CreatePipe(&Device->Input, &Device->Output, &sa, WIN_MAX_INPUT)){
-		Device->FSType = FS_TYPE_PDO;
 		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
 		Device->Index = Terminal->Index;
 		win_strlcpy(Result->MName, Device->Name, 16);
@@ -53,7 +52,7 @@ pty_PTMGET(WIN_TTY *Terminal, WIN_DEVICE *Device, BSD_PTMGET *Result)
 	return(bResult);
 }
 BOOL 
-pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
+pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 {
 	BOOL bResult = FALSE;
 	HANDLE hOutput = NULL;
@@ -66,10 +65,6 @@ pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
 		/* cross-connect the outputs */
 		Terminal->Output = Device->Output;
 		Device->Output = hOutput;
-		Terminal->SessionId = Task->SessionId;
-		Terminal->GroupId = Task->GroupId;
-		Task->Flags |= WIN_PS_CONTROLT;
-		Task->TerminalId = Terminal->Index;
 		bResult = TRUE;
 	}else{
 		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));

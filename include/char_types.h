@@ -125,7 +125,7 @@
 #define CC_ETX	0x03	/* Ctrl+C (End of Text) */
 #define CC_EOT	0x04	/* Ctrl+D (End of Transmission) */
 #define CC_BS	0x08	/* Ctrl+H (Back Space) */
-#define CC_LF	0x0A	/* Ctrl+J (Line Feed) */
+#define CC_NL	0x0A	/* Ctrl+J (Line Feed) */
 #define CC_CR	0x0D	/* Ctrl+M (Carriage Return) */
 #define CC_SO	0x0E	/* Ctrl+N (Shift In) */
 #define CC_SI	0x0F	/* Ctrl+O (Shift Out) */

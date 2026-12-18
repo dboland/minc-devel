@@ -122,7 +122,7 @@ tty_read(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Res
 		C = *Buffer;
 		if (C == CC_CR){
 			if (uiFlags & BSD_ICRNL){	/* ftp.exe */
-				*Buffer = CC_LF;
+				*Buffer = CC_NL;
 			}
 		}
 		Buffer++;
@@ -149,7 +149,7 @@ tty_write(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size, DWORD *Result)
 			TTYPutString(Terminal, Buffer, dwCount);
 			Buffer += dwCount;
 			dwCount = 0;
-			if (C == CC_LF){
+			if (C == CC_NL){
 				TTYLineFeed(Terminal, pwAttribs);
 				Buffer++;
 			}else if (C == CC_CR){

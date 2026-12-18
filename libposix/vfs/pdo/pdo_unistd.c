@@ -40,10 +40,6 @@ pdo_open(WIN_NAMEIDATA *Path, WIN_FLAGS *Flags, WIN_VNODE *Result)
 	if (!PdoOpenFile(Path, Flags, Result)){
 		SetLastError(ERROR_DEVICE_NOT_AVAILABLE);
 	}else switch (Result->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			Result->FSType = FS_TYPE_CHAR;
-			bResult = TRUE;
-			break;
 		case DEV_TYPE_TTY:
 			bResult = tty_open(__CTTY, Flags, Result);
 			break;

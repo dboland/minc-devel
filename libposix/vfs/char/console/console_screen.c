@@ -81,7 +81,6 @@ ScreenLineFeed(HANDLE Handle, CONSOLE_SCREEN_BUFFER_INFO *Info)
 {
 	SMALL_RECT sRect = Info->srWindow;
 	COORD cPos = Info->dwCursorPosition;
-//	UINT uiFlags = WIN_OPOST | WIN_ONLCR;
 	SHORT sBottom = Info->dwSize.Y - 1;
 
 	if (cPos.Y < sRect.Bottom){
@@ -215,7 +214,7 @@ screen_write(HANDLE Handle, LPCSTR Buffer, DWORD Size, DWORD *Result)
 			}else if (__Char == CC_BS){
 				AnsiCursorBack(Handle, &sbInfo, 1);
 				Buffer++;
-			}else if (__Char == CC_LF){
+			}else if (__Char == CC_NL){
 				ScreenLineFeed(Handle, &sbInfo);
 				Buffer++;
 			}else if (__Char == CC_CR){

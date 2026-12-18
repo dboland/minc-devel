@@ -155,13 +155,15 @@ term_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task)
 
 	if (Task->Flags & WIN_PS_CONTROLT){
 		result = -EPERM;
-	}else if (!vfs_TIOCSCTTY(Node, Task)){
+	}else if (!vfs_TIOCSCTTY(Node)){
 		result -= errno_posix(GetLastError());
 	}else{
-		pwTerminal = TERMINAL(Task->TerminalId);
+		pwTerminal = TERMINAL(Node->Index);
 		Node->Event = pwTerminal->Event;	/* polling (vim.exe) */
-		Node->FSType = FS_TYPE_TERMINAL;
-//vfs_ktrace(L"term_TIOCSCTTY", STRUCT_TTY, pwTerminal);
+		pwTerminal->SessionId = Task->SessionId;
+		pwTerminal->GroupId = Task->GroupId;
+		Task->Flags |= WIN_PS_CONTROLT;
+		Task->TerminalId = Node->Index;
 	}
 	return(result);
 }
@@ -176,12 +178,10 @@ term_PTMGET(WIN_VNODE *Node, WIN_TASK *Task, BSD_PTMGET *Result)
 	}else{
 		/* raw serial device (master) */
 		pwDevice = DEVICE(Node->DeviceId);
-		Node->Index = pwDevice->Index;
 		Node->Event = pwDevice->Event;
-		Node->FSType = pwDevice->FSType;
-		Result->Master = __dup(Task, Node);
+		Result->Master = openpt_posix(Task, Result->MName, 0, 0666);
 		/* controlling terminal (slave) */
-		Result->Slave = openpt_posix(Task, Result->MName, 0, 0666);
+		Result->Slave = __dup(Task, Node);
 		if (Task->TracePoints & KTRFAC_STRUCT){
 			ktrace_STRUCT(Task, "ptmget", 6, Result, sizeof(struct ptmget));
 		}

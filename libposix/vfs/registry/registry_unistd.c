@@ -50,6 +50,22 @@ RegReadFile(HKEY Key, LPCWSTR Name, DWORD Type, LPVOID Buffer, DWORD *Size)
 /****************************************************/
 
 BOOL 
+reg_open(WIN_NAMEIDATA *Path, WIN_FLAGS *Flags, WIN_VNODE *Result)
+{
+	BOOL bResult = FALSE;
+	REGSAM rsAccess = KEY_QUERY_VALUE;
+
+	if (Flags->Access & GENERIC_WRITE){
+		rsAccess |= KEY_SET_VALUE;
+	}
+	if (RegOpenFile(HKEY_LOCAL_MACHINE, Path->Resolved, rsAccess, Result)){
+		Result->Access = Flags->Access;
+		Result->Attribs = Flags->Attribs;
+		bResult = TRUE;
+	}
+	return(bResult);
+}
+BOOL 
 reg_read(WIN_VNODE *Node, LPCWSTR Name, LPVOID Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;

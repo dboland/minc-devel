@@ -26,7 +26,7 @@ int _verbose;
 void 
 usage(const char *prog)
 {
-	printf("\nPerform trace on various Windows objects.\n\n");
+	printf("\nPerform trace on various Windows objects.\n");
 	printf("Usage: %s [options]\n", prog);
 	printf("\nOptions\n");
 	printf(" -C ACCOUNT\t\t%s\n", "print capabilities of ACCOUNT");

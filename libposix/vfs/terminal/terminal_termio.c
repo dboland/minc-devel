@@ -119,3 +119,20 @@ tty_TIOCDRAIN(WIN_TTY *Terminal)
 	}
 	return(bResult);
 }
+BOOL 
+tty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_PTY:
+			bResult = pty_TIOCSCTTY(Terminal, Device);
+			break;
+		case DEV_TYPE_CONSOLE:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}

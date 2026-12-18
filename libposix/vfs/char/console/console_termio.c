@@ -33,7 +33,7 @@
 /****************************************************/
 
 BOOL 
-con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
+con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 {
 	BOOL bResult = FALSE;
 
@@ -51,14 +51,11 @@ con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device, WIN_TASK *Task)
 //		Terminal->Output = CharOpenFile("CONOUT$", &wFlags, &sa);
 		Terminal->FSType = FS_TYPE_CHAR;
 		Terminal->Event = Terminal->Input;
-		Terminal->SessionId = Task->SessionId;
-		Terminal->GroupId = Task->GroupId;
-		SetConsoleTextAttribute(Terminal->Output, BACKGROUND_BLACK | FOREGROUND_WHITE);
+		SetConsoleTextAttribute(Terminal->Output, BACKGROUND_DEFAULT | FOREGROUND_DEFAULT);
 		GetConsoleScreenBufferInfo(Terminal->Output, &Terminal->Info);
 		SetConsoleOutputCP(CP_UTF8);
 		Device->FSType = FS_TYPE_TERMINAL;
-		Task->Flags |= WIN_PS_CONTROLT;
-		Task->TerminalId = Terminal->Index;
+		Device->Index = Terminal->Index;
 		GetConsoleMode(Terminal->Input, &dwMode[0]);
 		GetConsoleMode(Terminal->Output, &dwMode[1]);
 		bResult = TRUE;

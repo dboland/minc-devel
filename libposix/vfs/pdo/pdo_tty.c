@@ -67,6 +67,7 @@ tty_attach(WIN_VNODE *Node)
 			pwTerminal->Attribs = __TTYDefaults;
 			pwTerminal->Window = GetActiveWindow();
 			_itoa(dwIndex, win_stpcpy(pwTerminal->Name, "tty"), 10);
+			Node->FSType = FS_TYPE_TERMINAL;
 			Node->Index = dwIndex;
 			return(pwTerminal);
 		}

@@ -145,19 +145,21 @@ vfs_TIOCSETA(WIN_VNODE *Node, BSD_TERMIO *Attribs, BOOL Flush, BOOL Drain)
 	return(bResult);
 }
 BOOL 
-vfs_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task)
+vfs_TIOCSCTTY(WIN_VNODE *Node)
 {
 	BOOL bResult = FALSE;
 
-	/* Attach the line discipline on the fly, saving us from having to
-	 * write hundreds of lines of unreadable code.
+	/* The Windows Console is considered to be a pseudo terminal,
+	 * unless a custom terminal emulator like MinTTY requests one
+	 * via the PTMGET mechanism.
 	 */
+//vfs_ktrace(L"vfs_TIOCSCTTY", STRUCT_VNODE, Node);
 	switch (Node->FSType){
-		case FS_TYPE_CHAR:
-			bResult = con_TIOCSCTTY(tty_attach(Node), DEVICE(Node->DeviceId), Task);
-			break;
 		case FS_TYPE_PDO:
-			bResult = pty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId), Task);
+			bResult = con_TIOCSCTTY(tty_attach(Node), DEVICE(Node->DeviceId));
+			break;
+		case FS_TYPE_TERMINAL:
+			bResult = tty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId));
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -169,12 +171,12 @@ vfs_PTMGET(WIN_VNODE *Node, BSD_PTMGET *Result)
 {
 	BOOL bResult = FALSE;
 
-	/* This is where pty magick happens. By default, the Windows Console
-	 * has to be considered a pseudo terminal, unless a custom terminal emulator
-	 * like MinTTY requests one.
+	/* Attach the line discipline on the fly, saving us hundreds of
+	 * lines of unreadable code.
 	 */
+//vfs_ktrace(L"vfs_PTMGET", STRUCT_VNODE, Node);
 	switch (Node->FSType){
-		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
 			bResult = pty_PTMGET(tty_attach(Node), DEVICE(Node->DeviceId), Result);
 			break;
 		default:
