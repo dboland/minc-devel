@@ -55,7 +55,7 @@ term_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	int result = 0;
 
-	if (!vfs_TIOCGWINSZ(Node, WinSize)){
+	if (!tty_TIOCGWINSZ(Node, WinSize)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -65,7 +65,7 @@ term_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	int result = 0;
 
-	if (!vfs_TIOCSWINSZ(Node, WinSize)){
+	if (!tty_TIOCSWINSZ(Node, WinSize)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -75,7 +75,7 @@ term_TIOCFLUSH(WIN_VNODE *Node)
 {
 	int result = 0;
 
-	if (!vfs_TIOCFLUSH(Node)){
+	if (!tty_TIOCFLUSH(Node)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -85,7 +85,7 @@ term_TIOCDRAIN(WIN_VNODE *Node)
 {
 	int result = 0;
 
-	if (!vfs_TIOCDRAIN(Node)){
+	if (!tty_TIOCDRAIN(Node)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -95,7 +95,7 @@ term_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Attribs)
 {
 	int result = 0;
 
-	if (!vfs_TIOCGETA(Node, Attribs)){
+	if (!tty_TIOCGETA(Node, Attribs)){
 		result -= errno_posix(GetLastError());
 	}else{
 		*Attribs = __Terminals[Node->Index].Attribs;
@@ -110,7 +110,7 @@ term_TIOCSETA(WIN_TASK *Task, WIN_VNODE *Node, BSD_TERMIO *Attribs)
 	if (Task->TracePoints & KTRFAC_STRUCT){
 		ktrace_STRUCT(Task, "termios", 7, Attribs, sizeof(struct termios));
 	}
-	if (!vfs_TIOCSETA(Node, Attribs, FALSE, FALSE)){
+	if (!tty_TIOCSETA(Node, Attribs, FALSE, FALSE)){
 		result -= errno_posix(GetLastError());
 	}else{
 		__Terminals[Node->Index].Attribs = *Attribs;
@@ -125,7 +125,7 @@ term_TIOCSETAW(WIN_TASK *Task, WIN_VNODE *Node, BSD_TERMIO *Attribs)
 	if (Task->TracePoints & KTRFAC_STRUCT){
 		ktrace_STRUCT(Task, "termios", 7, Attribs, sizeof(struct termios));
 	}
-	if (!vfs_TIOCSETA(Node, Attribs, FALSE, TRUE)){
+	if (!tty_TIOCSETA(Node, Attribs, FALSE, TRUE)){
 		result -= errno_posix(GetLastError());
 	}else{
 		__Terminals[Node->Index].Attribs = *Attribs;
@@ -140,7 +140,7 @@ term_TIOCSETAF(WIN_TASK *Task, WIN_VNODE *Node, BSD_TERMIO *Attribs)
 	if (Task->TracePoints & KTRFAC_STRUCT){
 		ktrace_STRUCT(Task, "termios", 7, Attribs, sizeof(struct termios));
 	}
-	if (!vfs_TIOCSETA(Node, Attribs, TRUE, TRUE)){
+	if (!tty_TIOCSETA(Node, Attribs, TRUE, TRUE)){
 		result -= errno_posix(GetLastError());
 	}else{
 		__Terminals[Node->Index].Attribs = *Attribs;
@@ -155,7 +155,7 @@ term_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task)
 
 	if (Task->Flags & WIN_PS_CONTROLT){
 		result = -EPERM;
-	}else if (!vfs_TIOCSCTTY(Node)){
+	}else if (!tty_TIOCSCTTY(Node)){
 		result -= errno_posix(GetLastError());
 	}else{
 		pwTerminal = TERMINAL(Node->Index);
@@ -164,6 +164,7 @@ term_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task)
 		pwTerminal->GroupId = Task->GroupId;
 		Task->Flags |= WIN_PS_CONTROLT;
 		Task->TerminalId = Node->Index;
+//vfs_ktrace(L"term_TIOCSCTTY", STRUCT_VNODE, Node);
 	}
 	return(result);
 }
@@ -173,7 +174,7 @@ term_PTMGET(WIN_VNODE *Node, WIN_TASK *Task, BSD_PTMGET *Result)
 	int result = 0;
 	WIN_DEVICE *pwDevice;
 
-	if (!vfs_PTMGET(Node, Result)){
+	if (!tty_PTMGET(Node, Result)){
 		result -= errno_posix(GetLastError());
 	}else{
 		/* raw serial device (master) */
@@ -193,7 +194,7 @@ term_TIOCSPGRP(WIN_VNODE *Node, UINT *GroupId)
 {
 	int result = 0;
 
-	if (!vfs_TIOCSPGRP(Node, *GroupId)){
+	if (!tty_TIOCSPGRP(Node, *GroupId)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -203,7 +204,7 @@ term_TIOCGPGRP(WIN_VNODE *Node, UINT *Result)
 {
 	int result = 0;
 
-	if (!vfs_TIOCGPGRP(Node, Result)){
+	if (!tty_TIOCGPGRP(Node, Result)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -219,7 +220,7 @@ term_TIOCSFLAGS(WIN_VNODE *Node, UINT *Flags)
 {
 	int result = 0;
 
-	if (!vfs_TIOCSFLAGS(&__Terminals[Node->Index], *Flags)){
+	if (!tty_TIOCSFLAGS(&__Terminals[Node->Index], *Flags)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -229,7 +230,7 @@ term_TIOCGFLAGS(WIN_VNODE *Node, UINT *Result)
 {
 	int result = 0;
 
-	if (!vfs_TIOCGFLAGS(&__Terminals[Node->Index], Result)){
+	if (!tty_TIOCGFLAGS(&__Terminals[Node->Index], Result)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);

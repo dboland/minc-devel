@@ -33,23 +33,6 @@
 /****************************************************/
 
 BOOL 
-con_revoke(WIN_TTY *Terminal, WIN_DEVICE *Device)
-{
-	BOOL bResult = FALSE;
-
-	if (!CloseHandle(Terminal->Output)){
-		WIN_ERR("CloseHandle(%d): %s\n", Terminal->Output, win_strerror(GetLastError()));
-	}else if (!CloseHandle(Terminal->Input)){
-		WIN_ERR("CloseHandle(%d): %s\n", Terminal->Input, win_strerror(GetLastError()));
-	}else{
-		ZeroMemory(Terminal, sizeof(WIN_TTY));
-		Device->FSType = FS_TYPE_PDO;
-		Device->Flags = WIN_DVF_PDO_READY;
-		bResult = TRUE;
-	}
-	return(bResult);
-}
-BOOL 
 con_fsync(WIN_TTY *Terminal)
 {
 	return(FlushConsoleInputBuffer(Terminal->Input));

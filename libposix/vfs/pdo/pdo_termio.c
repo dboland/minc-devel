@@ -28,27 +28,25 @@
  *
  */
 
-#include <wincon.h>
+#include <winbase.h>
 
 /****************************************************/
 
 BOOL 
-con_F_DUPFD(WIN_VNODE *Node, HANDLE Process, DWORD Options, WIN_VNODE *Result)
+pdo_TIOCSCTTY(WIN_DEVICE *Device, WIN_TTY *Terminal)
 {
 	BOOL bResult = FALSE;
-	HANDLE hResult = NULL;
-	BOOL bInherit = (Node->Flags & HANDLE_FLAG_INHERIT);
 
-	/* In WinXP, DuplicateHandle() fails with ERROR_INVALID_PARAMETER because 
-	 * the SCREEN and INPUT handles are from devices.
-	 */
-	if (Options & DUPLICATE_CLOSE_SOURCE){
-		bResult = TRUE;
-	}else if (!DuplicateHandle(GetCurrentProcess(), Node->Handle, Process, &hResult, 0, bInherit, Options)){
-		WIN_ERR("con_F_DUPFD(%d): %s\n", Node->Handle, win_strerror(GetLastError()));
-	}else{
-		Result->Handle = hResult;
-		bResult = TRUE;
+	switch (Device->DeviceType){
+		case DEV_TYPE_PTY:
+		case DEV_TYPE_CONSOLE:
+			bResult = con_TIOCSCTTY(Device, Terminal);
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = pccom_TIOCSCTTY(Device, Terminal);
+			break;
+		default:
+			SetLastError(ERROR_BAD_DEVICE);
 	}
 	return(bResult);
 }

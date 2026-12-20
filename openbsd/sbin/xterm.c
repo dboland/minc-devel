@@ -64,7 +64,7 @@ char	_home;
 /************************************************************/
 
 int 
-x_init(VOID)
+xinit(VOID)
 {
 	int result = 0;
 	DWORD dwMode[2];
@@ -263,7 +263,7 @@ main(int argc, char *argv[], char *envp[])
 	char *prog = *argv++;
 	char *token;
 
-	if (x_init() > 0){
+	if (xinit() > 0){
 		fprintf(stderr, "Console has no xterm capability.\n");
 	}
 	while (token = *argv++){

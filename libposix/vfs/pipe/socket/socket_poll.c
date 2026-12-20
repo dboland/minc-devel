@@ -69,7 +69,7 @@ sock_poll(WIN_VNODE *Node, BSD_POLLFD *Info, DWORD *Result)
 	DWORD dwAttribs = Node->Attribs;
 
 	/* Unpaired (listening) sockets need to be non-blocking
-	 * (FILE_FLAG_OPEN_NO_BLOCK) so ConnectNamedPipe() won't hang.
+	 * so ConnectNamedPipe() won't hang.
 	 */
 	if (!(dwAttribs & FILE_FLAG_OPEN_NO_BLOCK)){
 		bResult = pipe_FIONBIO(Node, dwAttribs | FILE_FLAG_OPEN_NO_BLOCK);

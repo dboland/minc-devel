@@ -51,7 +51,7 @@ char_close(WIN_VNODE *Node)
 	return(bResult);
 }
 BOOL 
-char_read(WIN_VNODE *Node, LPSTR Buffer, LONG Size, DWORD *Result)
+char_read(WIN_TASK *Task, WIN_VNODE *Node, LPSTR Buffer, LONG Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
 

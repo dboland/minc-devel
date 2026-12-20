@@ -97,7 +97,7 @@ WIN_VNODE_LIST	*__Nodes;
 WIN_TASK	*__Process;
 
 BOOL proc_poll(WIN_TASK *Task);
-WIN_TTY *tty_attach(WIN_VNODE *Node);
+//WIN_TTY *tty_attach(WIN_VNODE *Node);
 
 #include "vfs_signal.c"
 #include "vfs_libgen.c"
@@ -129,7 +129,6 @@ WIN_TTY *tty_attach(WIN_VNODE *Node);
 #include "vfs_stat.c"
 #include "vfs_dirent.c"
 #include "vfs_poll.c"
-#include "vfs_termio.c"
 #include "vfs_socket.c"
 #include "vfs_shm.c"
 #include "vfs_resource.c"

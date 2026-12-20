@@ -30,20 +30,8 @@
 
 #include <wincon.h>
 
-#define CON_MODE_SCREEN	(ENABLE_PROCESSED_OUTPUT)
-
 /****************************************************/
 
-DWORD 
-ScreenMode(DWORD Mode, BSD_TERMIO *Attribs)
-{
-	DWORD dwResult = Mode & ~CON_MODE_SCREEN;
-
-	if (Attribs->OFlags & BSD_OXTABS){
-		dwResult |= ENABLE_PROCESSED_OUTPUT;
-	}
-	return(dwResult);
-}
 BOOL 
 ScreenRenderWindow(HANDLE Handle, CONSOLE_SCREEN_BUFFER_INFO *Info)
 {

@@ -38,8 +38,27 @@
  * The alternate screen feature (MS calls it 'application mode');
  */
 
+#define CON_MODE_INPUT	(ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_WINDOW_INPUT \
+	| ENABLE_PROCESSED_INPUT)
+
 /****************************************************/
 
+DWORD 
+InputMode(DWORD Mode, BSD_TERMIO *Attribs)
+{
+	DWORD dwResult = Mode & ~CON_MODE_INPUT;
+
+	dwResult |= ENABLE_WINDOW_INPUT;
+	if (Attribs->LFlags & BSD_ECHO){
+		dwResult |= ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT;	/* ftp.exe */
+	}else if (Attribs->LFlags & BSD_ICANON){
+		dwResult |= ENABLE_LINE_INPUT;
+	}
+	if (Attribs->LFlags & BSD_ISIG){
+		dwResult |= ENABLE_PROCESSED_INPUT;
+	}
+	return(dwResult);
+}
 SHORT 
 InputPollKey(HANDLE Handle, INPUT_RECORD *Record)
 {
@@ -93,6 +112,19 @@ input_TIOCFLUSH(HANDLE Handle)
 	/* "Handle is invalid" if CONIN$ buffer empty
 	 */
 	if (FlushConsoleInputBuffer(Handle)){
+		bResult = TRUE;
+	}
+	return(bResult);
+}
+BOOL 
+input_TIOCSETA(HANDLE Handle, BSD_TERMIO *Attribs)
+{
+	BOOL bResult = FALSE;
+	DWORD dwMode;
+
+	if (!GetConsoleMode(Handle, &dwMode)){
+		WIN_ERR("GetConsoleMode(%d): %s\n", Handle, win_strerror(GetLastError()));
+	}else if (SetConsoleMode(Handle, InputMode(dwMode, Attribs))){
 		bResult = TRUE;
 	}
 	return(bResult);

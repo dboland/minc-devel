@@ -30,6 +30,21 @@
 
 #include <wincon.h>
 
+#define CON_MODE_SCREEN	(ENABLE_PROCESSED_OUTPUT)
+
+/****************************************************/
+
+DWORD 
+ScreenMode(DWORD Mode, BSD_TERMIO *Attribs)
+{
+	DWORD dwResult = Mode & ~CON_MODE_SCREEN;
+
+	if (Attribs->OFlags & BSD_OXTABS){
+		dwResult |= ENABLE_PROCESSED_OUTPUT;
+	}
+	return(dwResult);
+}
+
 /****************************************************/
 
 BOOL 
@@ -61,6 +76,19 @@ screen_TIOCSWINSZ(HANDLE Handle, BSD_WINSIZE *WinSize)
 	}else if (!SetConsoleWindowInfo(Handle, TRUE, &sRect)){
 		WIN_ERR("SetConsoleWindowInfo(%d): %s\n", Handle, win_strerror(GetLastError()));
 	}else{
+		bResult = TRUE;
+	}
+	return(bResult);
+}
+BOOL 
+screen_TIOCSETA(HANDLE Handle, BSD_TERMIO *Attribs)
+{
+	BOOL bResult = FALSE;
+	DWORD dwMode;
+
+	if (!GetConsoleMode(Handle, &dwMode)){
+		WIN_ERR("GetConsoleMode(%d): %s\n", Handle, win_strerror(GetLastError()));
+	}else if (SetConsoleMode(Handle, ScreenMode(dwMode, Attribs))){
 		bResult = TRUE;
 	}
 	return(bResult);

@@ -30,27 +30,8 @@
 
 #include <wincon.h>
 
-#define CON_MODE_INPUT	(ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_WINDOW_INPUT \
-	| ENABLE_PROCESSED_INPUT)
-
 /****************************************************/
 
-DWORD 
-InputMode(DWORD Mode, BSD_TERMIO *Attribs)
-{
-	DWORD dwResult = Mode & ~CON_MODE_INPUT;
-
-	dwResult |= ENABLE_WINDOW_INPUT;
-	if (Attribs->LFlags & BSD_ECHO){
-		dwResult |= ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT;	/* ftp.exe */
-	}else if (Attribs->LFlags & BSD_ICANON){
-		dwResult |= ENABLE_LINE_INPUT;
-	}
-	if (Attribs->LFlags & BSD_ISIG){
-		dwResult |= ENABLE_PROCESSED_INPUT;
-	}
-	return(dwResult);
-}
 BOOL 
 InputChar(CHAR C, DWORD KeyState, CHAR *Buffer)
 {

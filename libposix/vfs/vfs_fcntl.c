@@ -77,6 +77,7 @@ vfs_F_INHERIT(WIN_VNODE *Node, HANDLE Process)
 			break;
 		case FS_TYPE_CHAR:
 			bResult = char_F_DUPFD(Node, Process, dwOptions, Node);
+//			bResult = TRUE;
 			break;
 		case FS_TYPE_TERMINAL:
 		case FS_TYPE_PDO:

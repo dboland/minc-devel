@@ -59,7 +59,7 @@ char_F_DUPFD(WIN_VNODE *Node, HANDLE Process, DWORD Options, WIN_VNODE *Result)
 			break;
 		case DEV_TYPE_INPUT:
 		case DEV_TYPE_SCREEN:
-			bResult = con_F_DUPFD(Node, Process, Options, Result);
+			bResult = disk_F_DUPFD(Node, Process, Options, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);

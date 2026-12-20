@@ -33,7 +33,7 @@
 /****************************************************/
 
 BOOL 
-con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
+con_TIOCSCTTY(WIN_DEVICE *Device, WIN_TTY *Terminal)
 {
 	BOOL bResult = FALSE;
 
@@ -41,10 +41,8 @@ con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 		FILE_SHARE_READ | FILE_SHARE_WRITE, 
 		OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0};
 	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
-	DWORD *dwMode;
 
 	if (Terminal){
-		dwMode = Terminal->Mode;
 		Terminal->Input = GetStdHandle(STD_INPUT_HANDLE);
 		Terminal->Output = GetStdHandle(STD_OUTPUT_HANDLE);
 //		Terminal->Input = CharOpenFile("CONIN$", &wFlags, &sa);
@@ -52,12 +50,9 @@ con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 		Terminal->FSType = FS_TYPE_CHAR;
 		Terminal->Event = Terminal->Input;
 		SetConsoleTextAttribute(Terminal->Output, BACKGROUND_DEFAULT | FOREGROUND_DEFAULT);
-		GetConsoleScreenBufferInfo(Terminal->Output, &Terminal->Info);
 		SetConsoleOutputCP(CP_UTF8);
 		Device->FSType = FS_TYPE_TERMINAL;
 		Device->Index = Terminal->Index;
-		GetConsoleMode(Terminal->Input, &dwMode[0]);
-		GetConsoleMode(Terminal->Output, &dwMode[1]);
 		bResult = TRUE;
 //vfs_ktrace(L"con_TIOCSCTTY", STRUCT_TTY, Terminal);
 	}
@@ -78,22 +73,18 @@ con_TIOCSETA(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 {
 	BOOL bResult = FALSE;
 
-	if (!SetConsoleMode(Terminal->Input, InputMode(Terminal->Mode[0], Attribs))){
-		WIN_ERR("SetConsoleMode(%d): %s\n", Terminal->Input, win_strerror(GetLastError()));
-	}else if (!SetConsoleMode(Terminal->Output, ScreenMode(Terminal->Mode[1], Attribs))){
-		WIN_ERR("SetConsoleMode(%d): %s\n", Terminal->Output, win_strerror(GetLastError()));
-	}else{
-		bResult = TRUE;
+	if (screen_TIOCSETA(Terminal->Output, Attribs)){
+		bResult = input_TIOCSETA(Terminal->Input, Attribs);
 	}
 	return(bResult);
-}
-BOOL 
-con_TIOCDRAIN(WIN_TTY *Terminal)
-{
-	return(TRUE);		/* CONOUT$ not buffered */
 }
 BOOL 
 con_TIOCFLUSH(WIN_TTY *Terminal)
 {
 	return(input_TIOCFLUSH(Terminal->Input));
+}
+BOOL 
+con_TIOCDRAIN(WIN_TTY *Terminal)
+{
+	return(TRUE);		/* CONOUT$ not buffered */
 }

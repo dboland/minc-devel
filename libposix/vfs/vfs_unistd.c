@@ -111,7 +111,7 @@ vfs_read(WIN_TASK *Task, WIN_VNODE *Node, LPVOID Buffer, DWORD Size, DWORD *Resu
 			bResult = pipe_read(Task, Node, Buffer, Size, Result);
 			break;
 		case FS_TYPE_CHAR:
-			bResult = char_read(Node, Buffer, Size, Result);
+			bResult = char_read(Task, Node, Buffer, Size, Result);
 			break;
 		case FS_TYPE_PDO:
 			bResult = pdo_read(DEVICE(Node->DeviceId), Buffer, Size, Result);
@@ -208,9 +208,7 @@ vfs_dup2(WIN_VNODE *Node, WIN_VNODE *Result)
 	BOOL bResult = FALSE;
 	WIN_VNODE vnCurrent = *Result;
 
-	if (!Node->Handle){
-		SetLastError(ERROR_INVALID_HANDLE);
-	}else if (Node == Result){		/* init.exe */
+	if (Node == Result){		/* init.exe */
 		bResult = TRUE;
 	}else if (vfs_F_DUPFD(Node, FALSE, Result)){
 		bResult = vfs_close(&vnCurrent);
@@ -438,7 +436,7 @@ vfs_revoke(WIN_VNODE *Node)
 		SetLastError(ERROR_PRIVILEGE_NOT_HELD);
 	}else switch (Node->FSType){
 		case FS_TYPE_PDO:
-			bResult = pdo_revoke(DEVICE(Node->DeviceId));
+			bResult = pdo_revoke(DEVICE(Node->DeviceId), TERMINAL(Node->Index));
 			break;
 		case FS_TYPE_TERMINAL:
 			bResult = tty_revoke(TERMINAL(Node->Index));

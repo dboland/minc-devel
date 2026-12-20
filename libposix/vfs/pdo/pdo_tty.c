@@ -61,7 +61,7 @@ tty_attach(WIN_VNODE *Node)
 		if (!pwTerminal->Flags){
 			pwTerminal->Flags = TIOCFLAG_ACTIVE;
 			pwTerminal->Index = dwIndex;
-			pwTerminal->FSType = FS_TYPE_PDO;
+			pwTerminal->FSType = Node->FSType;
 			pwTerminal->DeviceType = Node->DeviceType;
 			pwTerminal->DeviceId = Node->DeviceId;
 			pwTerminal->Attribs = __TTYDefaults;

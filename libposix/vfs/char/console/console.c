@@ -31,7 +31,6 @@
 #include "console_syscall.c"
 #include "console_input.c"
 #include "console_screen.c"
-#include "console_fcntl.c"
 #include "console_termio.c"
 #include "console_poll.c"
 #include "console_unistd.c"

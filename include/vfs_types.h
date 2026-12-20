@@ -665,12 +665,10 @@ typedef struct _WIN_TTY {
 	DWORD GroupId;
 	DWORD SessionId;
 	HWND Window;
-	DWORD Mode[2];
 	BOOL VEdit;
 	COORD Cursor;
 	BSD_WINSIZE WinSize;
 	BSD_TERMIO Attribs;
-	CONSOLE_SCREEN_BUFFER_INFO Info;
 	DWORD Flags;
 	CHAR Name[MAX_NAME];
 } WIN_TTY;

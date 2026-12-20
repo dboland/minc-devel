@@ -126,7 +126,7 @@ pdo_unlink(WIN_NAMEIDATA *Path)
 	return(bResult);
 }
 BOOL 
-pdo_revoke(WIN_DEVICE *Device)
+pdo_revoke_OLD(WIN_DEVICE *Device)
 {
 	BOOL bResult = FALSE;
 
@@ -138,6 +138,23 @@ pdo_revoke(WIN_DEVICE *Device)
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);
+	}
+	return(bResult);
+}
+BOOL 
+pdo_revoke(WIN_DEVICE *Device, WIN_TTY *Terminal)
+{
+	BOOL bResult = FALSE;
+
+	if (!CloseHandle(Terminal->Output)){
+		WIN_ERR("CloseHandle(%d): %s\n", Terminal->Output, win_strerror(GetLastError()));
+	}else if (!CloseHandle(Terminal->Input)){
+		WIN_ERR("CloseHandle(%d): %s\n", Terminal->Input, win_strerror(GetLastError()));
+	}else{
+		ZeroMemory(Terminal, sizeof(WIN_TTY));
+		Device->FSType = FS_TYPE_PDO;
+		Device->Flags = WIN_DVF_PDO_READY;
+		bResult = TRUE;
 	}
 	return(bResult);
 }

@@ -38,16 +38,16 @@ TTYGetString(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD 
 	BOOL bResult = FALSE;
 	DWORD dwCount;
 
-	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
 			bResult = input_read(Task, Terminal->Input, Buffer, Size, Result);
 			break;
-		case FS_TYPE_PDO:
-			bResult = pty_read(Terminal, Buffer, Size, Result);
+		case DEV_TYPE_PTY:
+			bResult = pty_read(Task, Terminal, Buffer, Size, Result);
 			break;
-//		case DEV_TYPE_PCCOM:
-//			bResult = pdo_read(DEVICE(Terminal->DeviceId), Buffer, Size, Result);
-//			break;
+		case DEV_TYPE_PCCOM:
+//			bResult = pccom_read(Terminal, Buffer, Size, Result);
+			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
@@ -59,16 +59,16 @@ TTYPutString(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size)
 	BOOL bResult = FALSE;
 	DWORD dwCount;
 
-	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
 			bResult = screen_write(Terminal->Output, Buffer, Size, &dwCount);
 			break;
-		case FS_TYPE_PDO:
-			bResult = pty_write(Terminal, Buffer, Size);
+		case DEV_TYPE_PTY:
+			bResult = pty_write(Terminal, Buffer, Size, &dwCount);
 			break;
-//		case DEV_TYPE_PCCOM:
-//			bResult = pdo_write(DEVICE(Terminal->DeviceId), Buffer, Size, &dwCount);
-//			break;
+		case DEV_TYPE_PCCOM:
+//			bResult = pccom_write(Terminal, Buffer, Size);
+			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
@@ -185,7 +185,7 @@ tty_revoke(WIN_TTY *Terminal)
 			bResult = TRUE;
 			break;
 		case DEV_TYPE_PTY:
-			bResult = con_revoke(Terminal, DEVICE(Terminal->DeviceId));
+			bResult = pdo_revoke(DEVICE(Terminal->DeviceId), Terminal);
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);

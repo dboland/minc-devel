@@ -39,6 +39,7 @@
 #include "pdo_pty.c"
 #include "pdo_pccom.c"
 #include "pdo_fcntl.c"
+#include "pdo_termio.c"
 #include "pdo_unistd.c"
 #include "pdo_stat.c"
 #include "pdo_poll.c"
