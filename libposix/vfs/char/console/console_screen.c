@@ -158,7 +158,7 @@ ScreenPutString(HANDLE Handle, LPCSTR Buffer, DWORD Count, CONSOLE_SCREEN_BUFFER
 	/* When emitting multibyte (ansi/utf8) on Vista,
 	 * dwWidth will be zero.
 	 */
-	if (WriteFile(Handle, Buffer, Count, &dwWidth, NULL)){
+	if (WriteConsole(Handle, Buffer, Count, &dwWidth, NULL)){
 		ScreenRenderWindow(Handle, Info);
 	}
 	return(Count);

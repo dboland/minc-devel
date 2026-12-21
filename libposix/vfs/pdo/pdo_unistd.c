@@ -94,6 +94,7 @@ pdo_read(WIN_DEVICE *Device, LPSTR Buffer, LONG Size, DWORD *Result)
 		case DEV_TYPE_URANDOM:
 			bResult = rand_read(Buffer, Size, Result);
 			break;
+		case DEV_TYPE_PCCOM:
 		case DEV_TYPE_PTY:
 			bResult = ReadFile(Device->Input, Buffer, Size, Result, &ovl);
 			break;
@@ -122,22 +123,6 @@ pdo_unlink(WIN_NAMEIDATA *Path)
 		SetLastError(ERROR_BAD_PATHNAME);
 	}else if (CloseHandle(Path->Object)){
 		bResult = DeleteFileW(Path->Resolved);
-	}
-	return(bResult);
-}
-BOOL 
-pdo_revoke_OLD(WIN_DEVICE *Device)
-{
-	BOOL bResult = FALSE;
-
-	switch (Device->DeviceType){
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_PCCOM:
-		case DEV_TYPE_CONSOLE:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-			break;
-		default:
-			SetLastError(ERROR_BAD_DEVICE);
 	}
 	return(bResult);
 }

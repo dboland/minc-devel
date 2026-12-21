@@ -33,93 +33,6 @@
 /****************************************************/
 
 BOOL 
-pty_TIOCGWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
-{
-	BOOL bResult = FALSE;
-
-	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
-			bResult = con_TIOCGWINSZ(Terminal, WinSize);
-			break;
-		case FS_TYPE_PDO:
-			*WinSize = Terminal->WinSize;
-			bResult = TRUE;
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(bResult);
-}
-BOOL 
-pty_TIOCSWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
-{
-	BOOL bResult = FALSE;
-
-	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
-			bResult = con_TIOCSWINSZ(Terminal, WinSize);
-			break;
-		case FS_TYPE_PDO:
-			Terminal->WinSize = *WinSize;
-			bResult = TRUE;
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(bResult);
-}
-BOOL 
-pty_TIOCSETA(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
-{
-	BOOL bResult = FALSE;
-
-	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
-			bResult = con_TIOCSETA(Terminal, Attribs);
-			break;
-		case FS_TYPE_PDO:
-			bResult = TRUE;
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(TRUE);
-}
-BOOL 
-pty_TIOCFLUSH(WIN_TTY *Terminal)
-{
-	BOOL bResult = FALSE;
-
-	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
-			bResult = con_TIOCFLUSH(Terminal);
-			break;
-		case FS_TYPE_PDO:
-			bResult = TRUE;
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(bResult);
-}
-BOOL 
-pty_TIOCDRAIN(WIN_TTY *Terminal)
-{
-	BOOL bResult = FALSE;
-
-	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
-			bResult = con_TIOCDRAIN(Terminal);
-			break;
-		case FS_TYPE_PDO:
-			bResult = TRUE;
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(bResult);
-}
-BOOL 
 pty_PTMGET(WIN_TTY *Terminal, WIN_DEVICE *Device, BSD_PTMGET *Result)
 {
 	BOOL bResult = FALSE;
@@ -129,7 +42,7 @@ pty_PTMGET(WIN_TTY *Terminal, WIN_DEVICE *Device, BSD_PTMGET *Result)
 		return(FALSE);
 	}else if (CreatePipe(&Device->Input, &Device->Output, &sa, WIN_MAX_INPUT)){
 		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
-		Device->Index = Terminal->Index;
+//		Device->Index = Terminal->Index;
 		win_strlcpy(Result->MName, Device->Name, 16);
 		win_strlcpy(Result->SName, Terminal->Name, 16);
 		bResult = TRUE;
@@ -152,7 +65,6 @@ pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 		/* cross-connect the outputs */
 		Terminal->Output = Device->Output;
 		Device->Output = hOutput;
-//		Device->FSType = FS_TYPE_TERMINAL;
 //vfs_ktrace(L"pty_TIOCSCTTY", STRUCT_TTY, Terminal);
 		bResult = TRUE;
 	}else{

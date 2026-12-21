@@ -766,8 +766,8 @@ sys_revoke(call_t call, const char *path)
 		result -= errno_posix(GetLastError());
 	}else if (!vfs_revoke(&vNode)){
 		result -= errno_posix(GetLastError());
-	}else if (!vfs_close(&vNode)){
-		result -= errno_posix(GetLastError());
+//	}else if (!vfs_close(&vNode)){
+//		result -= errno_posix(GetLastError());
 	}
 	return(result);
 }

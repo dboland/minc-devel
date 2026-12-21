@@ -42,15 +42,13 @@ vfs_F_DUPFD(WIN_VNODE *Node, BOOL CloseExec, WIN_VNODE *Result)
 	*Result = *Node;
 	Result->CloseExec = CloseExec;
 	switch (Node->FSType){
+		case FS_TYPE_CHAR:
 		case FS_TYPE_DISK:
 			bResult = disk_F_DUPFD(Node, hProcess, dwOptions, Result);
 			break;
 		case FS_TYPE_WINSOCK:
 		case FS_TYPE_PIPE:
 			bResult = pipe_F_DUPFD(Node, hProcess, dwOptions, Result);
-			break;
-		case FS_TYPE_CHAR:
-			bResult = char_F_DUPFD(Node, hProcess, dwOptions, Result);
 			break;
 		case FS_TYPE_TERMINAL:
 		case FS_TYPE_PDO:
@@ -76,8 +74,7 @@ vfs_F_INHERIT(WIN_VNODE *Node, HANDLE Process)
 			bResult = pipe_F_DUPFD(Node, Process, dwOptions, Node);
 			break;
 		case FS_TYPE_CHAR:
-			bResult = char_F_DUPFD(Node, Process, dwOptions, Node);
-//			bResult = TRUE;
+			bResult = TRUE;
 			break;
 		case FS_TYPE_TERMINAL:
 		case FS_TYPE_PDO:

@@ -81,14 +81,14 @@ ConPollMouse(HANDLE Handle, INPUT_RECORD *Record)
 BOOL 
 ConPollBufferSize(HANDLE Handle, INPUT_RECORD *Record, SHORT *Result)
 {
-	BOOL bResult = TRUE;
+	BOOL bResult = FALSE;
 	DWORD dwCount;
 
 	if (!vfs_raise(WM_SIGNAL, CTRL_SIZE_EVENT, 0)){
 		*Result = BSD_POLLIN;
+		bResult = TRUE;
 	}else{
 		ReadConsoleInput(Handle, Record, 1, &dwCount);
-		bResult = FALSE;
 	}
 	return(bResult);
 }

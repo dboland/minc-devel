@@ -55,7 +55,7 @@ term_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	int result = 0;
 
-	if (!tty_TIOCGWINSZ(Node, WinSize)){
+	if (!vfs_TIOCGWINSZ(Node, WinSize)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -65,7 +65,7 @@ term_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	int result = 0;
 
-	if (!tty_TIOCSWINSZ(Node, WinSize)){
+	if (!vfs_TIOCSWINSZ(Node, WinSize)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -75,7 +75,7 @@ term_TIOCFLUSH(WIN_VNODE *Node)
 {
 	int result = 0;
 
-	if (!tty_TIOCFLUSH(Node)){
+	if (!vfs_TIOCFLUSH(Node)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -85,7 +85,7 @@ term_TIOCDRAIN(WIN_VNODE *Node)
 {
 	int result = 0;
 
-	if (!tty_TIOCDRAIN(Node)){
+	if (!vfs_TIOCDRAIN(Node)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -95,7 +95,7 @@ term_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Attribs)
 {
 	int result = 0;
 
-	if (!tty_TIOCGETA(Node, Attribs)){
+	if (!vfs_TIOCGETA(Node, Attribs)){
 		result -= errno_posix(GetLastError());
 	}else{
 		*Attribs = __Terminals[Node->Index].Attribs;
@@ -110,7 +110,7 @@ term_TIOCSETA(WIN_TASK *Task, WIN_VNODE *Node, BSD_TERMIO *Attribs)
 	if (Task->TracePoints & KTRFAC_STRUCT){
 		ktrace_STRUCT(Task, "termios", 7, Attribs, sizeof(struct termios));
 	}
-	if (!tty_TIOCSETA(Node, Attribs, FALSE, FALSE)){
+	if (!vfs_TIOCSETA(Node, Attribs, FALSE, FALSE)){
 		result -= errno_posix(GetLastError());
 	}else{
 		__Terminals[Node->Index].Attribs = *Attribs;
@@ -125,7 +125,7 @@ term_TIOCSETAW(WIN_TASK *Task, WIN_VNODE *Node, BSD_TERMIO *Attribs)
 	if (Task->TracePoints & KTRFAC_STRUCT){
 		ktrace_STRUCT(Task, "termios", 7, Attribs, sizeof(struct termios));
 	}
-	if (!tty_TIOCSETA(Node, Attribs, FALSE, TRUE)){
+	if (!vfs_TIOCSETA(Node, Attribs, FALSE, TRUE)){
 		result -= errno_posix(GetLastError());
 	}else{
 		__Terminals[Node->Index].Attribs = *Attribs;
@@ -140,7 +140,7 @@ term_TIOCSETAF(WIN_TASK *Task, WIN_VNODE *Node, BSD_TERMIO *Attribs)
 	if (Task->TracePoints & KTRFAC_STRUCT){
 		ktrace_STRUCT(Task, "termios", 7, Attribs, sizeof(struct termios));
 	}
-	if (!tty_TIOCSETA(Node, Attribs, TRUE, TRUE)){
+	if (!vfs_TIOCSETA(Node, Attribs, TRUE, TRUE)){
 		result -= errno_posix(GetLastError());
 	}else{
 		__Terminals[Node->Index].Attribs = *Attribs;
@@ -155,7 +155,7 @@ term_TIOCSCTTY(WIN_VNODE *Node, WIN_TASK *Task)
 
 	if (Task->Flags & WIN_PS_CONTROLT){
 		result = -EPERM;
-	}else if (!tty_TIOCSCTTY(Node)){
+	}else if (!vfs_TIOCSCTTY(Node)){
 		result -= errno_posix(GetLastError());
 	}else{
 		pwTerminal = TERMINAL(Node->Index);
@@ -174,7 +174,7 @@ term_PTMGET(WIN_VNODE *Node, WIN_TASK *Task, BSD_PTMGET *Result)
 	int result = 0;
 	WIN_DEVICE *pwDevice;
 
-	if (!tty_PTMGET(Node, Result)){
+	if (!vfs_PTMGET(Node, Result)){
 		result -= errno_posix(GetLastError());
 	}else{
 		/* raw serial device (master) */
@@ -194,7 +194,7 @@ term_TIOCSPGRP(WIN_VNODE *Node, UINT *GroupId)
 {
 	int result = 0;
 
-	if (!tty_TIOCSPGRP(Node, *GroupId)){
+	if (!vfs_TIOCSPGRP(Node, *GroupId)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -204,7 +204,7 @@ term_TIOCGPGRP(WIN_VNODE *Node, UINT *Result)
 {
 	int result = 0;
 
-	if (!tty_TIOCGPGRP(Node, Result)){
+	if (!vfs_TIOCGPGRP(Node, Result)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -212,6 +212,7 @@ term_TIOCGPGRP(WIN_VNODE *Node, UINT *Result)
 int 
 term_TIOCGETD(UINT *Result)
 {
+	/* get type of line discipline */
 	*Result = TTYDISC;	/* stty.exe -a */
 	return(0);
 }
@@ -220,7 +221,7 @@ term_TIOCSFLAGS(WIN_VNODE *Node, UINT *Flags)
 {
 	int result = 0;
 
-	if (!tty_TIOCSFLAGS(&__Terminals[Node->Index], *Flags)){
+	if (!vfs_TIOCSFLAGS(Node, *Flags)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);
@@ -230,7 +231,7 @@ term_TIOCGFLAGS(WIN_VNODE *Node, UINT *Result)
 {
 	int result = 0;
 
-	if (!tty_TIOCGFLAGS(&__Terminals[Node->Index], Result)){
+	if (!vfs_TIOCGFLAGS(Node, Result)){
 		result -= errno_posix(GetLastError());
 	}
 	return(result);

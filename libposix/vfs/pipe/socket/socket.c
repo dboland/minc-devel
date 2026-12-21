@@ -28,6 +28,7 @@
  *
  */
 
+#include "socket_fcntl.c"
 #include "socket_poll.c"
 #include "socket_select.c"
 #include "socket_unistd.c"

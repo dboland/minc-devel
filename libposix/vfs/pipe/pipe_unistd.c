@@ -42,7 +42,7 @@ pipe_close(WIN_VNODE *Node)
 			bResult = sock_close(Node);
 			break;
 		case WIN_VFIFO:
-			bResult = fifo_close(Node);
+			bResult = file_close(Node);
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);

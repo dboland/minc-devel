@@ -33,20 +33,21 @@
 /****************************************************/
 
 BOOL 
-char_fstat(WIN_VNODE *Node, WIN_VATTR *Result)
+sock_F_DUPFD(WIN_VNODE *Node, HANDLE Process, DWORD Options, WIN_VNODE *Result)
 {
 	BOOL bResult = FALSE;
+	HANDLE hResult = NULL;
+	HANDLE hEvent = NULL;
+	BOOL bInherit = (Node->Flags & HANDLE_FLAG_INHERIT);
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_NULL:
-			bResult = null_fstat(Node, Result);
-			break;
-		case DEV_TYPE_INPUT:
-		case DEV_TYPE_SCREEN:
-			bResult = disk_fstat(Node, Result);
-			break;
-		default:
-			SetLastError(ERROR_BAD_FILE_TYPE);
+	if (!DuplicateHandle(GetCurrentProcess(), Node->Handle, Process, &hResult, 0, bInherit, Options)){
+		WIN_ERR("pipe_F_DUPFD(%d): %s\n", Node->Handle, win_strerror(GetLastError()));
+	}else if (!DuplicateHandle(GetCurrentProcess(), Node->Event, Process, &hEvent, 0, bInherit, Options)){
+		WIN_ERR("pipe_F_DUPFD(%d): %s\n", Node->Event, win_strerror(GetLastError()));
+	}else{
+		Result->Handle = hResult;
+		Result->Event = hEvent;
+		bResult = TRUE;
 	}
 	return(bResult);
 }

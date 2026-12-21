@@ -41,8 +41,7 @@ PdoOpenFile(WIN_NAMEIDATA *Path, WIN_FLAGS *Flags, WIN_VNODE *Result)
 	if (!pwDevice->Flags){
 		NtClose(Path->Object);
 	}else{
-		Result->Handle = INVALID_HANDLE_VALUE;
-//		Result->Handle = NULL;
+		Result->Handle = NULL;
 		Result->Object = Path->Object;
 		Result->DeviceId = Path->DeviceId;
 		Result->FileType = Path->FileType;

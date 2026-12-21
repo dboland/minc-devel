@@ -33,7 +33,7 @@
 /****************************************************/
 
 BOOL 
-fifo_close(WIN_VNODE *Node)
+fifo_close_OLD(WIN_VNODE *Node)
 {
 	BOOL bResult = FALSE;
 

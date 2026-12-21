@@ -33,7 +33,7 @@
 /****************************************************/
 
 BOOL 
-pccom_TIOCSCTTY(WIN_DEVICE *Device, WIN_TTY *Terminal)
+pccom_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 {
 	BOOL bResult = FALSE;
 	HANDLE hResult;
@@ -47,12 +47,11 @@ pccom_TIOCSCTTY(WIN_DEVICE *Device, WIN_TTY *Terminal)
 	hResult = CreateFileW(win_wcscat(szPath, Device->DosPath), amAccess, 0, 
 		&sa, OPEN_EXISTING, 0, NULL);
 	if (hResult != INVALID_HANDLE_VALUE){
-//		Terminal->FSType = FS_TYPE_CHAR;
-		Terminal->Input = hResult;
-		Terminal->Output = hResult;
-		Terminal->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
-		Device->FSType = FS_TYPE_TERMINAL;
-		Device->Index = Terminal->Index;
+		Device->Input = hResult;
+		Device->Output = hResult;
+		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
+//		Device->FSType = FS_TYPE_TERMINAL;
+//		Device->Index = Terminal->Index;
 		bResult = TRUE;
 	}else{
 		WIN_ERR("pccom_TIOCSCTTY(%ls): %s\n", szPath, win_strerror(GetLastError()));

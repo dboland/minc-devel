@@ -56,8 +56,7 @@ ProcInheritChannels(WIN_VNODE Nodes[], HANDLE Process)
 		if (Nodes->Access){
 			if (Nodes->CloseExec){
 				vfs_close(Nodes);
-			}else if (!(Nodes->Flags & HANDLE_FLAG_INHERIT)){
-//			}else{
+			}else{
 				vfs_F_INHERIT(Nodes, Process);
 			}
 		}

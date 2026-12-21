@@ -170,7 +170,7 @@ InputReadLine(HANDLE Handle, CHAR *Buffer, DWORD Mode)
 	LONG lCount = 0;
 
 	*Buffer = 0;
-	if (!ReadFile(Handle, Buffer, WIN_MAX_INPUT, &lCount, NULL)){
+	if (!ReadConsole(Handle, Buffer, WIN_MAX_INPUT, &lCount, NULL)){
 		WIN_ERR("ReadFile(%d): %s\n", Handle, win_strerror(GetLastError()));
 	}else if (lCount > 0){
 		lCount--;

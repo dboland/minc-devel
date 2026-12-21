@@ -46,7 +46,7 @@ TTYGetString(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD 
 			bResult = pty_read(Task, Terminal, Buffer, Size, Result);
 			break;
 		case DEV_TYPE_PCCOM:
-//			bResult = pccom_read(Terminal, Buffer, Size, Result);
+			bResult = pdo_read(DEVICE(Terminal->DeviceId), Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -67,7 +67,7 @@ TTYPutString(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size)
 			bResult = pty_write(Terminal, Buffer, Size, &dwCount);
 			break;
 		case DEV_TYPE_PCCOM:
-//			bResult = pccom_write(Terminal, Buffer, Size);
+			bResult = pdo_write(DEVICE(Terminal->DeviceId), Buffer, Size, &dwCount);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -180,11 +180,9 @@ tty_revoke(WIN_TTY *Terminal)
 	 * to reclaim it, leaving the two of them fighting over it.
 	 * The console is owned by init. Basta.
 	 */
-	switch (Terminal->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = TRUE;
-			break;
-		case DEV_TYPE_PTY:
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
 			bResult = pdo_revoke(DEVICE(Terminal->DeviceId), Terminal);
 			break;
 		default:

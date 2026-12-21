@@ -36,18 +36,16 @@ BOOL
 pipe_F_DUPFD(WIN_VNODE *Node, HANDLE Process, DWORD Options, WIN_VNODE *Result)
 {
 	BOOL bResult = FALSE;
-	HANDLE hResult = NULL;
-	HANDLE hEvent = NULL;
-	BOOL bInherit = (Node->Flags & HANDLE_FLAG_INHERIT);
 
-	if (!DuplicateHandle(GetCurrentProcess(), Node->Handle, Process, &hResult, 0, bInherit, Options)){
-		WIN_ERR("pipe_F_DUPFD(%d): %s\n", Node->Handle, win_strerror(GetLastError()));
-	}else if (!DuplicateHandle(GetCurrentProcess(), Node->Event, Process, &hEvent, 0, bInherit, Options)){
-		WIN_ERR("pipe_F_DUPFD(%d): %s\n", Node->Event, win_strerror(GetLastError()));
-	}else{
-		Result->Handle = hResult;
-		Result->Event = hEvent;
-		bResult = TRUE;
+	switch (Node->FileType){
+		case WIN_VSOCK:
+			bResult = sock_F_DUPFD(Node, Process, Options, Result);
+			break;
+		case WIN_VFIFO:
+			bResult = disk_F_DUPFD(Node, Process, Options, Result);
+			break;
+		default:
+			SetLastError(ERROR_BAD_FILE_TYPE);
 	}
 	return(bResult);
 }

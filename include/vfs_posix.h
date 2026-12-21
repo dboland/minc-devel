@@ -66,6 +66,21 @@ BOOL vfs_symlink(WIN_NAMEIDATA *Path, WIN_MODE *Mode, WIN_NAMEIDATA *Target);
 BOOL vfs_chown(WIN_NAMEIDATA *Path, PSID NewUser, PSID NewGroup);
 BOOL vfs_fchown(WIN_TASK *Task, WIN_VNODE *Node, PSID NewUser, PSID NewGroup);
 
+/* vfs_termio.c */
+
+BOOL vfs_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize);
+BOOL vfs_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize);
+BOOL vfs_TIOCSETA(WIN_VNODE *Node, BSD_TERMIO *Attribs, BOOL Flush, BOOL Drain);
+BOOL vfs_TIOCFLUSH(WIN_VNODE *Node);
+BOOL vfs_TIOCDRAIN(WIN_VNODE *Node);
+BOOL vfs_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Attribs);
+BOOL vfs_TIOCSCTTY(WIN_VNODE *Node);
+BOOL vfs_PTMGET(WIN_VNODE *Node, BSD_PTMGET *Result);
+BOOL vfs_TIOCGPGRP(WIN_VNODE *Node, UINT *Result);
+BOOL vfs_TIOCSPGRP(WIN_VNODE *Node, UINT GroupId);
+BOOL vfs_TIOCGFLAGS(WIN_VNODE *Node, UINT *Result);
+BOOL vfs_TIOCSFLAGS(WIN_VNODE *Node, UINT Flags);
+
 /* vfs_syscall.c */
 
 BOOL vfs_seteuid(WIN_TASK *Task, SID8 *Sid);
@@ -197,18 +212,6 @@ BOOL proc__cxa_finalize(PVOID Param);
 /* terminal.c */
 
 BOOL tty_revoke(WIN_TTY *Terminal);
-BOOL tty_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize);
-BOOL tty_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize);
-BOOL tty_TIOCSETA(WIN_VNODE *Node, BSD_TERMIO *Attribs, BOOL Flush, BOOL Drain);
-BOOL tty_TIOCFLUSH(WIN_VNODE *Node);
-BOOL tty_TIOCDRAIN(WIN_VNODE *Node);
-BOOL tty_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Attribs);
-BOOL tty_TIOCSCTTY(WIN_VNODE *Node);
-BOOL tty_PTMGET(WIN_VNODE *Node, BSD_PTMGET *Result);
-BOOL tty_TIOCGPGRP(WIN_VNODE *Node, UINT *Result);
-BOOL tty_TIOCSPGRP(WIN_VNODE *Node, UINT GroupId);
-BOOL tty_TIOCGFLAGS(WIN_TTY *Terminal, UINT *Result);
-BOOL tty_TIOCSFLAGS(WIN_TTY *Terminal, UINT Flags);
 
 /* drive.c */
 

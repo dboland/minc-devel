@@ -152,31 +152,3 @@ vfs_setlogin(WIN_TASK *Task, LPCSTR Name)
 	}
 	return(bResult);
 }
-BOOL 
-vfs_pipe(WIN_VNODE Result[2])
-{
-	BOOL bResult = FALSE;
-	HANDLE hInput, hOutput;
-	WIN_OBJECT_CONTROL wControl;
-
-	if (!CreatePipe(&hInput, &hOutput, NULL, WIN_PIPE_BUF)){
-		WIN_ERR("CreatePipe(%d): %s\n", WIN_PIPE_BUF, win_strerror(GetLastError()));
-	}else{
-		Result[0].Handle = hInput;
-		Result[0].Event = __PipeEvent;
-		Result[0].FSType = FS_TYPE_PIPE;
-		Result[0].FileType = WIN_VFIFO;
-		Result[0].DeviceType = DEV_CLASS_CPU;
-		Result[0].Access = win_F_GETFL(hInput);
-		Result[0].Attribs = win_F_GETFD(hInput);
-		Result[1].Handle = hOutput;
-		Result[1].Event = __PipeEvent;
-		Result[1].FSType = FS_TYPE_PIPE;
-		Result[1].FileType = WIN_VFIFO;
-		Result[1].DeviceType = DEV_CLASS_CPU;
-		Result[1].Access = win_F_GETFL(hOutput);
-		Result[1].Attribs = win_F_GETFD(hOutput);
-		bResult = TRUE;
-	}
-	return(bResult);
-}

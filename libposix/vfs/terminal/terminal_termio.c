@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2016 Daniel Boland <dboland@xs4all.nl>.
+ * Copyright (c) 2026 Daniel Boland <dboland@xs4all.nl>.
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -33,122 +33,16 @@
 /****************************************************/
 
 BOOL 
-tty_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
+tty_TIOCGWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = con_TIOCGWINSZ(Terminal, WinSize);
 			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
-			break;
-		case DEV_TYPE_SCREEN:
-			bResult = screen_TIOCGWINSZ(Node->Handle, WinSize);
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(bResult);
-}
-BOOL 
-tty_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
-{
-	BOOL bResult = FALSE;
-
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
-			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
-			break;
-		case DEV_TYPE_SCREEN:
-			bResult = screen_TIOCSWINSZ(Node->Handle, WinSize);
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(bResult);
-}
-BOOL 
-tty_TIOCDRAIN(WIN_VNODE *Node)
-{
-	BOOL bResult = FALSE;
-
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCDRAIN(TERMINAL(Node->Index));
-			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCDRAIN(TERMINAL(Node->Index));
-			break;
-		case DEV_TYPE_SCREEN:
-			bResult = TRUE;		/* CONOUT$ not buffered */
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(bResult);
-}
-BOOL 
-tty_TIOCFLUSH(WIN_VNODE *Node)
-{
-	BOOL bResult = FALSE;
-
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCFLUSH(TERMINAL(Node->Index));
-			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCFLUSH(TERMINAL(Node->Index));
-			break;
-		case DEV_TYPE_INPUT:
-			bResult = input_TIOCFLUSH(Node->Handle);
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(bResult);
-}
-BOOL 
-tty_TIOCSETA(WIN_VNODE *Node, BSD_TERMIO *Attribs, BOOL Flush, BOOL Drain)
-{
-	BOOL bResult = FALSE;
-
-	if (Drain){
-		tty_TIOCDRAIN(Node);
-	}
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCSETA(TERMINAL(Node->Index), Attribs);
-			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCSETA(TERMINAL(Node->Index), Attribs);
-			break;
-		case DEV_TYPE_INPUT:
-			bResult = input_TIOCSETA(Node->Handle, Attribs);
-			break;
-		case DEV_TYPE_SCREEN:
-			bResult = screen_TIOCSETA(Node->Handle, Attribs);
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	if (Flush){
-		tty_TIOCFLUSH(Node);
-	}
-	return(TRUE);
-}
-BOOL 
-tty_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Attribs)
-{
-	BOOL bResult = FALSE;
-
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-		case DEV_TYPE_PTY:
+		case FS_TYPE_PDO:
+			*WinSize = Terminal->WinSize;
 			bResult = TRUE;
 			break;
 		default:
@@ -157,52 +51,16 @@ tty_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Attribs)
 	return(bResult);
 }
 BOOL 
-tty_TIOCSCTTY(WIN_VNODE *Node)
+tty_TIOCSWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
 
-	/* The Windows Console is considered to be a pseudo terminal,
-	 * unless a custom terminal emulator like MinTTY requests one
-	 * via the PTMGET mechanism.
-	 */
-	switch (Node->FSType){
-		case FS_TYPE_PDO:
-			bResult = pdo_TIOCSCTTY(DEVICE(Node->DeviceId), tty_attach(Node));
-			break;
-		case FS_TYPE_TERMINAL:
-			bResult = pty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId));
-			break;
-		default:
-			SetLastError(ERROR_BAD_DEVICE);
-	}
-	return(bResult);
-}
-BOOL 
-tty_PTMGET(WIN_VNODE *Node, BSD_PTMGET *Result)
-{
-	BOOL bResult = FALSE;
-
-	/* Attach the line discipline on the fly, saving us hundreds of
-	 * lines of unreadable code.
-	 */
-	switch (Node->FSType){
-		case FS_TYPE_PDO:
-			bResult = pty_PTMGET(tty_attach(Node), DEVICE(Node->DeviceId), Result);
-			break;
-		default:
-			SetLastError(ERROR_BAD_DEVICE);
-	}
-	return(bResult);
-}
-BOOL 
-tty_TIOCGPGRP(WIN_VNODE *Node, UINT *Result)
-{
-	BOOL bResult = FALSE;
-
-	switch (Node->FSType){
+	switch (Terminal->FSType){
 		case FS_TYPE_CHAR:
-		case FS_TYPE_TERMINAL:
-			*Result = __Terminals[Node->Index].GroupId;
+			bResult = con_TIOCSWINSZ(Terminal, WinSize);
+			break;
+		case FS_TYPE_PDO:
+			Terminal->WinSize = *WinSize;
 			bResult = TRUE;
 			break;
 		default:
@@ -211,14 +69,101 @@ tty_TIOCGPGRP(WIN_VNODE *Node, UINT *Result)
 	return(bResult);
 }
 BOOL 
-tty_TIOCSPGRP(WIN_VNODE *Node, UINT GroupId)
+tty_TIOCSETA(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->FSType){
+	switch (Terminal->FSType){
 		case FS_TYPE_CHAR:
-		case FS_TYPE_TERMINAL:
-			__Terminals[Node->Index].GroupId = GroupId;
+			bResult = con_TIOCSETA(Terminal, Attribs);
+			break;
+		case FS_TYPE_PDO:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCFLUSH(WIN_TTY *Terminal)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = con_TIOCFLUSH(Terminal);
+			break;
+		case FS_TYPE_PDO:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCDRAIN(WIN_TTY *Terminal)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+			bResult = con_TIOCDRAIN(Terminal);
+			break;
+		case FS_TYPE_PDO:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
+//			bResult = con_TIOCSCTTY(Terminal, Device);
+			break;
+		case DEV_TYPE_PTY:
+			bResult = pty_TIOCSCTTY(Terminal, Device);
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+
+/****************************************************/
+
+BOOL 
+tty_TIOCGPGRP(WIN_TTY *Terminal, UINT *Result)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
+			*Result = Terminal->GroupId;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCSPGRP(WIN_TTY *Terminal, UINT GroupId)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
+			Terminal->GroupId = GroupId;
 			bResult = TRUE;
 			break;
 		default:
@@ -231,11 +176,14 @@ tty_TIOCGFLAGS(WIN_TTY *Terminal, UINT *Result)
 {
 	BOOL bResult = FALSE;
 
-	if (!Terminal->Flags){
-		SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}else{
-		*Result = Terminal->Flags & 0xFFFF;
-		bResult = TRUE;
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
+			*Result = Terminal->Flags & 0xFFFF;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }
@@ -245,11 +193,14 @@ tty_TIOCSFLAGS(WIN_TTY *Terminal, UINT Flags)
 	BOOL bResult = FALSE;
 	DWORD dwFlags = Terminal->Flags & 0xFFFF0000;
 
-	if (!Terminal->Flags){
-		SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}else{
-		Terminal->Flags = dwFlags | Flags;
-		bResult = TRUE;
+	switch (Terminal->FSType){
+		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
+			Terminal->Flags = dwFlags | Flags;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }

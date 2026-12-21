@@ -54,9 +54,10 @@ vfs_close(WIN_VNODE *Node)
 {
 	BOOL bResult = FALSE;
 
-	if (!Node->Handle){		/* vfs_dup2() */
+	if (!Node->Access){		/* vfs_dup2() */
 		bResult = TRUE;
 	}else switch (Node->FSType){
+		case FS_TYPE_CHAR:
 		case FS_TYPE_DISK:
 			bResult = disk_close(Node);
 			break;
@@ -65,9 +66,6 @@ vfs_close(WIN_VNODE *Node)
 			break;
 		case FS_TYPE_WINSOCK:
 			bResult = ws2_close(Node);
-			break;
-		case FS_TYPE_CHAR:
-			bResult = char_close(Node);
 			break;
 		case FS_TYPE_TERMINAL:
 		case FS_TYPE_PDO:
@@ -432,13 +430,15 @@ vfs_revoke(WIN_VNODE *Node)
 {
 	BOOL bResult = FALSE;
 
+//vfs_ktrace(L"vfs_revoke", STRUCT_NAMEI, Path);
 	if (!win_group_member(&SidAdmins)){
 		SetLastError(ERROR_PRIVILEGE_NOT_HELD);
-	}else switch (Node->FSType){
-		case FS_TYPE_PDO:
-			bResult = pdo_revoke(DEVICE(Node->DeviceId), TERMINAL(Node->Index));
+	}else switch (Node->DeviceType){
+		case DEV_TYPE_CONSOLE:
+			bResult = TRUE;
 			break;
-		case FS_TYPE_TERMINAL:
+		case DEV_TYPE_PTY:
+		case DEV_TYPE_PCCOM:
 			bResult = tty_revoke(TERMINAL(Node->Index));
 			break;
 		default:
@@ -472,6 +472,33 @@ vfs_readlink(WIN_NAMEIDATA *Path)
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
+	}
+	return(bResult);
+}
+BOOL 
+vfs_pipe(WIN_VNODE Result[2])
+{
+	BOOL bResult = FALSE;
+	HANDLE hInput, hOutput;
+
+	if (!CreatePipe(&hInput, &hOutput, NULL, WIN_PIPE_BUF)){
+		WIN_ERR("CreatePipe(%d): %s\n", WIN_PIPE_BUF, win_strerror(GetLastError()));
+	}else{
+		Result[0].Handle = hInput;
+//		Result[0].Event = __PipeEvent;
+		Result[0].FSType = FS_TYPE_PIPE;
+		Result[0].FileType = WIN_VFIFO;
+		Result[0].DeviceType = DEV_CLASS_CPU;
+		Result[0].Access = win_F_GETFL(hInput);
+		Result[0].Attribs = win_F_GETFD(hInput);
+		Result[1].Handle = hOutput;
+//		Result[1].Event = __PipeEvent;
+		Result[1].FSType = FS_TYPE_PIPE;
+		Result[1].FileType = WIN_VFIFO;
+		Result[1].DeviceType = DEV_CLASS_CPU;
+		Result[1].Access = win_F_GETFL(hOutput);
+		Result[1].Attribs = win_F_GETFD(hOutput);
+		bResult = TRUE;
 	}
 	return(bResult);
 }

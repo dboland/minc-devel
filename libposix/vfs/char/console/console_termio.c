@@ -33,7 +33,7 @@
 /****************************************************/
 
 BOOL 
-con_TIOCSCTTY(WIN_DEVICE *Device, WIN_TTY *Terminal)
+con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 {
 	BOOL bResult = FALSE;
 
@@ -52,7 +52,8 @@ con_TIOCSCTTY(WIN_DEVICE *Device, WIN_TTY *Terminal)
 		SetConsoleTextAttribute(Terminal->Output, BACKGROUND_DEFAULT | FOREGROUND_DEFAULT);
 		SetConsoleOutputCP(CP_UTF8);
 		Device->FSType = FS_TYPE_TERMINAL;
-		Device->Index = Terminal->Index;
+//		Device->Event = Terminal->Event;
+//		Device->Index = Terminal->Index;
 		bResult = TRUE;
 //vfs_ktrace(L"con_TIOCSCTTY", STRUCT_TTY, Terminal);
 	}
