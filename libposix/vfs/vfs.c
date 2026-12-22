@@ -37,6 +37,8 @@
 /* ddk/winddk.h: prevent __declspec(dllimport) decoration */
 #define NTOSAPI		
 
+#define STRICT		
+
 #include <winsock2.h>
 #include <iphlpapi.h>	/* Win32 network api */
 #include <accctrl.h>	/* SE_OBJECT_TYPE */

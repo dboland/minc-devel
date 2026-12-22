@@ -33,11 +33,11 @@
 /****************************************************/
 
 BOOL 
-pdo_TIOCSCTTY(WIN_DEVICE *Device, WIN_TTY *Terminal)
+pdo_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 {
 	BOOL bResult = FALSE;
 
-	switch (Device->DeviceType){
+	switch (Terminal->DeviceType){
 		case DEV_TYPE_PTY:
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCSCTTY(Terminal, Device);

@@ -89,17 +89,15 @@ pdo_read(WIN_DEVICE *Device, LPSTR Buffer, LONG Size, DWORD *Result)
 	BOOL bResult = FALSE;
 	OVERLAPPED ovl = {0, 0, 0, 0, Device->Event};
 
+	/* Read from master device.
+	 */
 	switch (Device->DeviceType){
 		case DEV_TYPE_RANDOM:			/* pwgen.exe */
 		case DEV_TYPE_URANDOM:
 			bResult = rand_read(Buffer, Size, Result);
 			break;
-		case DEV_TYPE_PCCOM:
-		case DEV_TYPE_PTY:
-			bResult = ReadFile(Device->Input, Buffer, Size, Result, &ovl);
-			break;
 		default:
-			SetLastError(ERROR_BAD_DEVICE);
+			bResult = ReadFile(Device->Input, Buffer, Size, Result, &ovl);
 	}
 	return(bResult);
 }
@@ -109,6 +107,8 @@ pdo_write(WIN_DEVICE *Device, LPCVOID Buffer, DWORD Size, DWORD *Result)
 	BOOL bResult = FALSE;
 	OVERLAPPED ovl = {0, 0, 0, 0, Device->Event};
 
+	/* Write to master device.
+	 */
 	if (WriteFile(Device->Output, Buffer, Size, Result, &ovl)){
 		bResult = TRUE;
 	}

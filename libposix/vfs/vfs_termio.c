@@ -173,11 +173,10 @@ vfs_TIOCSCTTY(WIN_VNODE *Node)
 	 */
 	switch (Node->FSType){
 		case FS_TYPE_PDO:
-			bResult = pdo_TIOCSCTTY(DEVICE(Node->DeviceId), tty_attach(Node));
+			bResult = pdo_TIOCSCTTY(tty_attach(Node), DEVICE(Node->DeviceId));
 			break;
 		case FS_TYPE_TERMINAL:
-//			bResult = pty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId));
-			bResult = tty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId));
+			bResult = pty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId));
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);

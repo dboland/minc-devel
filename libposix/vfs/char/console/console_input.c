@@ -229,7 +229,7 @@ InputWaitChar(HANDLE Handle, LPSTR Buffer, DWORD Mode)
 /****************************************************/
 
 BOOL 
-input_read(WIN_TASK *Task, HANDLE Handle, LPSTR Buffer, DWORD Size, DWORD *Result)
+input_read(HANDLE Handle, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
 	CHAR C = 0;
@@ -254,8 +254,8 @@ input_read(WIN_TASK *Task, HANDLE Handle, LPSTR Buffer, DWORD Size, DWORD *Resul
 			InputReadClipboard(__INPUT_BUF);
 		}else if (!InputWaitChar(Handle, __INPUT_BUF, dwMode)){
 			break;
-		}else if (proc_poll(Task)){
-			break;
+//		}else if (proc_poll(Task)){
+//			break;
 		}
 	}
 	*Result = dwResult;

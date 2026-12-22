@@ -37,15 +37,18 @@ tty_poll(WIN_TTY *Terminal, BSD_POLLFD *Info, DWORD *Result)
 {
 	BOOL bResult = TRUE;
 
-	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
 			bResult = con_poll(Terminal->Input, Info, Result);
 			break;
-		case FS_TYPE_PDO:
+		case DEV_TYPE_PTY:	/* PTY slave */
 			bResult = pty_poll(Terminal->Input, Info, Result);
 			break;
+		case DEV_TYPE_PCCOM:
+			bResult = pdo_poll(DEVICE(Terminal->DeviceId), Info, Result);
+			break;
 		default:
-			SetLastError(ERROR_BAD_DEVICE);
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }

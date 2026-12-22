@@ -33,25 +33,6 @@
 /****************************************************/
 
 BOOL 
-pty_PTMGET(WIN_TTY *Terminal, WIN_DEVICE *Device, BSD_PTMGET *Result)
-{
-	BOOL bResult = FALSE;
-	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
-
-	if (!Terminal){
-		return(FALSE);
-	}else if (CreatePipe(&Device->Input, &Device->Output, &sa, WIN_MAX_INPUT)){
-		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
-//		Device->Index = Terminal->Index;
-		win_strlcpy(Result->MName, Device->Name, 16);
-		win_strlcpy(Result->SName, Terminal->Name, 16);
-		bResult = TRUE;
-	}else{
-		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
-	}
-	return(bResult);
-}
-BOOL 
 pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 {
 	BOOL bResult = FALSE;
@@ -62,10 +43,29 @@ pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 		return(FALSE);
 	}else if (CreatePipe(&Terminal->Input, &hOutput, &sa, WIN_MAX_INPUT)){
 		Terminal->Event = Device->Event;
+		Terminal->FSType = FS_TYPE_TERMINAL;
 		/* cross-connect the outputs */
 		Terminal->Output = Device->Output;
 		Device->Output = hOutput;
-//vfs_ktrace(L"pty_TIOCSCTTY", STRUCT_TTY, Terminal);
+		bResult = TRUE;
+	}else{
+		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
+	}
+	return(bResult);
+}
+BOOL 
+pty_PTMGET(WIN_TTY *Terminal, WIN_DEVICE *Device, BSD_PTMGET *Result)
+{
+	BOOL bResult = FALSE;
+	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
+
+	if (!Terminal){
+		return(FALSE);
+	}else if (CreatePipe(&Device->Input, &Device->Output, &sa, WIN_MAX_INPUT)){
+		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
+		Device->Index = Terminal->Index;
+		win_strlcpy(Result->MName, Device->Name, 16);
+		win_strlcpy(Result->SName, Terminal->Name, 16);
 		bResult = TRUE;
 	}else{
 		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
@@ -97,16 +97,16 @@ pty_poll(HANDLE Handle, BSD_POLLFD *Info, DWORD *Result)
 	return(bResult);
 }
 BOOL 
-pty_read(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
+pty_read(WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
 	OVERLAPPED ovl = {0, 0, 0, 0, Terminal->Event};
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
-			bResult = input_read(Task, Terminal->Input, Buffer, Size, Result);
-			break;
 		case FS_TYPE_PDO:
+			bResult = input_read(Terminal->Input, Buffer, Size, Result);
+			break;
+		case FS_TYPE_TERMINAL:
 			bResult = ReadFile(Terminal->Input, Buffer, Size, Result, &ovl);
 			break;
 		default:
@@ -121,10 +121,10 @@ pty_write(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size, DWORD *Result)
 	OVERLAPPED ovl = {0, 0, 0, 0, Terminal->Event};
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
 			bResult = screen_write(Terminal->Output, Buffer, Size, Result);
 			break;
-		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			bResult = WriteFile(Terminal->Output, Buffer, Size, Result, &ovl);
 			break;
 		default:

@@ -131,6 +131,7 @@
 #define CC_SI	0x0F	/* Ctrl+O (Shift Out) */
 #define CC_DC1	0x11	/* Ctrl+Q (Device Control 1: XON) */
 #define CC_DC3	0x13	/* Ctrl+S (Device Control 3: XOFF) */
+#define CC_DC4	0x14	/* Ctrl+T (Device Control 4: Deactivate paper tape reader) */
 #define CC_ESC	0x1B	/* Escape */
 #define CC_FS	0x1C	/* Ctrl+\ */
 #define CC_DEL	0x7F	/* Delete */

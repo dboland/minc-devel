@@ -47,11 +47,11 @@ pccom_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 	hResult = CreateFileW(win_wcscat(szPath, Device->DosPath), amAccess, 0, 
 		&sa, OPEN_EXISTING, 0, NULL);
 	if (hResult != INVALID_HANDLE_VALUE){
-		Device->Input = hResult;
-		Device->Output = hResult;
-		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
+		Terminal->Input = hResult;
+		Terminal->Output = hResult;
+		Terminal->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
 //		Device->FSType = FS_TYPE_TERMINAL;
-//		Device->Index = Terminal->Index;
+		Device->Index = Terminal->Index;
 		bResult = TRUE;
 	}else{
 		WIN_ERR("pccom_TIOCSCTTY(%ls): %s\n", szPath, win_strerror(GetLastError()));

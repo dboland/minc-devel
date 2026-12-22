@@ -38,10 +38,10 @@ tty_TIOCGWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 	BOOL bResult = FALSE;
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
 			bResult = con_TIOCGWINSZ(Terminal, WinSize);
 			break;
-		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			*WinSize = Terminal->WinSize;
 			bResult = TRUE;
 			break;
@@ -56,10 +56,10 @@ tty_TIOCSWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 	BOOL bResult = FALSE;
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
 			bResult = con_TIOCSWINSZ(Terminal, WinSize);
 			break;
-		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			Terminal->WinSize = *WinSize;
 			bResult = TRUE;
 			break;
@@ -74,10 +74,10 @@ tty_TIOCSETA(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 	BOOL bResult = FALSE;
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
 			bResult = con_TIOCSETA(Terminal, Attribs);
 			break;
-		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			bResult = TRUE;
 			break;
 		default:
@@ -91,10 +91,10 @@ tty_TIOCFLUSH(WIN_TTY *Terminal)
 	BOOL bResult = FALSE;
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
 			bResult = con_TIOCFLUSH(Terminal);
 			break;
-		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			bResult = TRUE;
 			break;
 		default:
@@ -108,28 +108,11 @@ tty_TIOCDRAIN(WIN_TTY *Terminal)
 	BOOL bResult = FALSE;
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
+		case FS_TYPE_PDO:
 			bResult = con_TIOCDRAIN(Terminal);
 			break;
-		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			bResult = TRUE;
-			break;
-		default:
-			SetLastError(ERROR_CTX_NOT_CONSOLE);
-	}
-	return(bResult);
-}
-BOOL 
-tty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
-{
-	BOOL bResult = FALSE;
-
-	switch (Terminal->DeviceType){
-		case DEV_TYPE_CONSOLE:
-//			bResult = con_TIOCSCTTY(Terminal, Device);
-			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCSCTTY(Terminal, Device);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -145,8 +128,8 @@ tty_TIOCGPGRP(WIN_TTY *Terminal, UINT *Result)
 	BOOL bResult = FALSE;
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
 		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			*Result = Terminal->GroupId;
 			bResult = TRUE;
 			break;
@@ -161,8 +144,8 @@ tty_TIOCSPGRP(WIN_TTY *Terminal, UINT GroupId)
 	BOOL bResult = FALSE;
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
 		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			Terminal->GroupId = GroupId;
 			bResult = TRUE;
 			break;
@@ -177,8 +160,8 @@ tty_TIOCGFLAGS(WIN_TTY *Terminal, UINT *Result)
 	BOOL bResult = FALSE;
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
 		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			*Result = Terminal->Flags & 0xFFFF;
 			bResult = TRUE;
 			break;
@@ -194,8 +177,8 @@ tty_TIOCSFLAGS(WIN_TTY *Terminal, UINT Flags)
 	DWORD dwFlags = Terminal->Flags & 0xFFFF0000;
 
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
 		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			Terminal->Flags = dwFlags | Flags;
 			bResult = TRUE;
 			break;

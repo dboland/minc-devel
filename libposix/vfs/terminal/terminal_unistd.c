@@ -36,17 +36,18 @@ BOOL
 TTYGetString(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
+	OVERLAPPED ovl = {0, 0, 0, 0, Terminal->Event};
 	DWORD dwCount;
 
 	switch (Terminal->DeviceType){
 		case DEV_TYPE_CONSOLE:
-			bResult = input_read(Task, Terminal->Input, Buffer, Size, Result);
+			bResult = input_read(Terminal->Input, Buffer, Size, Result);
 			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_read(Task, Terminal, Buffer, Size, Result);
+		case DEV_TYPE_PTY:	/* PTY slave */
+			bResult = pty_read(Terminal, Buffer, Size, Result);
 			break;
 		case DEV_TYPE_PCCOM:
-			bResult = pdo_read(DEVICE(Terminal->DeviceId), Buffer, Size, Result);
+			bResult = ReadFile(Terminal->Input, Buffer, Size, Result, &ovl);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -57,17 +58,18 @@ BOOL
 TTYPutString(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size)
 {
 	BOOL bResult = FALSE;
+	OVERLAPPED ovl = {0, 0, 0, 0, Terminal->Event};
 	DWORD dwCount;
 
 	switch (Terminal->DeviceType){
 		case DEV_TYPE_CONSOLE:
 			bResult = screen_write(Terminal->Output, Buffer, Size, &dwCount);
 			break;
-		case DEV_TYPE_PTY:
+		case DEV_TYPE_PTY:	/* PTY slave */
 			bResult = pty_write(Terminal, Buffer, Size, &dwCount);
 			break;
 		case DEV_TYPE_PCCOM:
-			bResult = pdo_write(DEVICE(Terminal->DeviceId), Buffer, Size, &dwCount);
+			bResult = WriteFile(Terminal->Output, Buffer, Size, &dwCount, &ovl);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);
@@ -181,8 +183,8 @@ tty_revoke(WIN_TTY *Terminal)
 	 * The console is owned by init. Basta.
 	 */
 	switch (Terminal->FSType){
-		case FS_TYPE_CHAR:
 		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
 			bResult = pdo_revoke(DEVICE(Terminal->DeviceId), Terminal);
 			break;
 		default:

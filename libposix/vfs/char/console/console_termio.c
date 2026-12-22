@@ -37,25 +37,16 @@ con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 {
 	BOOL bResult = FALSE;
 
-	WIN_FLAGS wFlags = {GENERIC_READ | GENERIC_WRITE, 
-		FILE_SHARE_READ | FILE_SHARE_WRITE, 
-		OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0};
-	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
-
 	if (Terminal){
 		Terminal->Input = GetStdHandle(STD_INPUT_HANDLE);
 		Terminal->Output = GetStdHandle(STD_OUTPUT_HANDLE);
-//		Terminal->Input = CharOpenFile("CONIN$", &wFlags, &sa);
-//		Terminal->Output = CharOpenFile("CONOUT$", &wFlags, &sa);
-		Terminal->FSType = FS_TYPE_CHAR;
 		Terminal->Event = Terminal->Input;
 		SetConsoleTextAttribute(Terminal->Output, BACKGROUND_DEFAULT | FOREGROUND_DEFAULT);
 		SetConsoleOutputCP(CP_UTF8);
 		Device->FSType = FS_TYPE_TERMINAL;
-//		Device->Event = Terminal->Event;
-//		Device->Index = Terminal->Index;
+		Device->Index = Terminal->Index;
+		Device->Event = Device->Input;
 		bResult = TRUE;
-//vfs_ktrace(L"con_TIOCSCTTY", STRUCT_TTY, Terminal);
 	}
 	return(bResult);
 }
