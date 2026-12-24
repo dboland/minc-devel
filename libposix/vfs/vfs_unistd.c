@@ -430,7 +430,11 @@ vfs_revoke(WIN_VNODE *Node)
 {
 	BOOL bResult = FALSE;
 
-//vfs_ktrace(L"vfs_revoke", STRUCT_NAMEI, Path);
+	/* When shutting down, the halt program tries to revoke the 
+	 * console. This puts init in panic mode, making getty try
+	 * to reclaim it, leaving the two of them fighting over it.
+	 * The console is owned by init. Basta.
+	 */
 	if (!win_group_member(&SidAdmins)){
 		SetLastError(ERROR_PRIVILEGE_NOT_HELD);
 	}else switch (Node->DeviceType){

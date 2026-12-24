@@ -79,13 +79,11 @@ TTYPutString(WIN_TTY *Terminal, LPCSTR Buffer, DWORD Size)
 BOOL 
 TTYLineFeed(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 {
-	UINT oFlags = Attribs->OFlags;
-//	UINT lFlags = Attribs->LFlags;
+	BOOL bResult;
 	UINT uiFlags = BSD_OPOST | BSD_ONLCR;
 	DWORD dwCount;
-	BOOL bResult;
 
-	if ((oFlags & uiFlags) == uiFlags){		/* ssh.exe */
+	if ((Attribs->OFlags & uiFlags) == uiFlags){		/* ssh.exe */
 		bResult = TTYPutString(Terminal, "\r\n", 2);
 	}else{
 		bResult = TTYPutString(Terminal, "\n", 1);
@@ -177,11 +175,6 @@ tty_revoke(WIN_TTY *Terminal)
 {
 	BOOL bResult = FALSE;
 
-	/* When shutting down, the halt program tries to revoke the 
-	 * console. This puts init in panic mode, making getty try
-	 * to reclaim it, leaving the two of them fighting over it.
-	 * The console is owned by init. Basta.
-	 */
 	switch (Terminal->FSType){
 		case FS_TYPE_PDO:
 		case FS_TYPE_TERMINAL:

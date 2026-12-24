@@ -78,7 +78,7 @@ WaitTimeOut(WIN_TASK *Task, WIN_TASK *Children[], DWORD TimeOut, WIN_RUSAGE *Res
 	DWORD dwCount = WaitGetObjects(Children, hObjects);
 
 	if (WAIT_FAILED == WaitForMultipleObjectsEx(dwCount, hObjects, FALSE, TimeOut, TRUE)){
-		WIN_ERR("WaitForMultipleObjectsEx(%s): %s\n", win_strobj(hObjects, 2), win_strerror(GetLastError()));
+		WIN_ERR("WFMOEx(%s) ", win_strobj(hObjects, 2));
 	}else{
 		bResult = TRUE;
 	}

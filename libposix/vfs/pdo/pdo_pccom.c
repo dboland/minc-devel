@@ -50,7 +50,6 @@ pccom_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 		Terminal->Input = hResult;
 		Terminal->Output = hResult;
 		Terminal->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
-//		Device->FSType = FS_TYPE_TERMINAL;
 		Device->Index = Terminal->Index;
 		bResult = TRUE;
 	}else{

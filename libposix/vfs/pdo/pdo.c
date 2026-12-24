@@ -28,7 +28,6 @@
  *
  */
 
-#include "pdo_syscall.c"
 #include "pdo_device.c"
 #include "pdo_random.c"
 #include "pdo_dkio.c"

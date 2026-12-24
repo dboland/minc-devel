@@ -43,7 +43,6 @@ pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 		return(FALSE);
 	}else if (CreatePipe(&Terminal->Input, &hOutput, &sa, WIN_MAX_INPUT)){
 		Terminal->Event = Device->Event;
-		Terminal->FSType = FS_TYPE_TERMINAL;
 		/* cross-connect the outputs */
 		Terminal->Output = Device->Output;
 		Device->Output = hOutput;
@@ -64,6 +63,7 @@ pty_PTMGET(WIN_TTY *Terminal, WIN_DEVICE *Device, BSD_PTMGET *Result)
 	}else if (CreatePipe(&Device->Input, &Device->Output, &sa, WIN_MAX_INPUT)){
 		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
 		Device->Index = Terminal->Index;
+		Terminal->FSType = FS_TYPE_TERMINAL;	/* ioctl() */
 		win_strlcpy(Result->MName, Device->Name, 16);
 		win_strlcpy(Result->SName, Terminal->Name, 16);
 		bResult = TRUE;

@@ -33,6 +33,35 @@
 /****************************************************/
 
 BOOL 
+PdoOpenFile(WIN_NAMEIDATA *Path, WIN_FLAGS *Flags, WIN_VNODE *Result)
+{
+	BOOL bResult = FALSE;
+	WIN_DEVICE *pwDevice = DEVICE(Path->DeviceId);
+
+	if (!pwDevice->Flags){
+		NtClose(Path->Object);
+	}else{
+		Result->Handle = NULL;
+		Result->Object = Path->Object;
+		Result->DeviceId = Path->DeviceId;
+		Result->FileType = Path->FileType;
+		Result->Attribs = Path->Attribs;
+		Result->DeviceType = pwDevice->DeviceType;
+		Result->Index = pwDevice->Index;
+		Result->Event = pwDevice->Event;
+		Result->FSType = pwDevice->FSType;
+		Result->CloseExec = Flags->CloseExec;
+		Result->Access = win_F_GETFL(Path->Object);
+		Result->Flags = win_F_GETFD(Path->Object);
+//vfs_ktrace(L"PdoOpenFile", STRUCT_VNODE, Result);
+		bResult = TRUE;
+	}
+	return(bResult);
+}
+
+/****************************************************/
+
+BOOL 
 pdo_open(WIN_NAMEIDATA *Path, WIN_FLAGS *Flags, WIN_VNODE *Result)
 {
 	BOOL bResult = FALSE;
