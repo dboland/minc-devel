@@ -208,43 +208,45 @@ sysctl_VM_LOADAVG(struct loadavg *load, size_t size)
 int 
 sysctl_VM_UVMEXP(struct uvmexp *uvm, size_t size)
 {
+	int result = 0;
 	MEMORYSTATUSEX msInfo = {sizeof(MEMORYSTATUSEX), 0};
-	DWORD dwPageSize;
-	DWORDLONG dwlTotal, dwlAvail, dwlUsed;
-	SYSTEM_INFO sInfo;
+	DWORD dwPageSize = __Globals->PageSize;
+	DWORDLONG dwlTotal, dwlAvail, dwlUsed, dwlFree;
 
 	win_bzero(uvm, size);
-	GetSystemInfo(&sInfo);
-	GlobalMemoryStatusEx(&msInfo);
-	dwPageSize = sInfo.dwPageSize;
 
-	uvm->pagemask = sInfo.dwActiveProcessorMask;
+	if (GlobalMemoryStatusEx(&msInfo)){
 
-	dwlTotal = msInfo.ullTotalPhys;
-	dwlAvail = msInfo.ullAvailPhys;
-	dwlUsed = dwlTotal - dwlAvail;
+		uvm->pagesize = dwPageSize;
+		uvm->pagemask = dwPageSize - 1;
 
-	uvm->active = (dwlUsed + dwPageSize - 1) / dwPageSize;
-	uvm->inactive = (dwlAvail + dwPageSize - 1) / dwPageSize;
+		dwlTotal = msInfo.ullTotalPhys;
+		dwlAvail = msInfo.ullAvailPhys;
+		dwlUsed = dwlTotal - dwlAvail;
 
-	dwlTotal = msInfo.ullTotalPageFile;
-	dwlAvail = msInfo.ullAvailPageFile;
-	dwlUsed = dwlTotal - dwlAvail;
+		uvm->npages = (dwlTotal + dwPageSize - 1) / dwPageSize;
+		uvm->free = (dwlAvail + dwPageSize - 1) / dwPageSize;
 
-	uvm->nswapdev = 1;
-	uvm->swpages = (dwlTotal + dwPageSize - 1) / dwPageSize;
-	uvm->swpginuse = (dwlUsed + dwPageSize - 1) / dwPageSize;
-	uvm->swpgonly = uvm->swpginuse;
+		dwlTotal = msInfo.ullTotalPageFile;
+		dwlAvail = msInfo.ullAvailPageFile;
+		dwlUsed = dwlTotal - dwlAvail;
 
-	dwlTotal = msInfo.ullTotalVirtual;
-	dwlAvail = msInfo.ullAvailVirtual;
-	dwlUsed = dwlTotal - dwlAvail;
+		uvm->swpages = (dwlTotal + dwPageSize - 1) / dwPageSize;
+		uvm->swpginuse = (dwlUsed + dwPageSize - 1) / dwPageSize;
+		uvm->nswapdev = uvm->swpages > 0 ? 1 : 0;
 
-	uvm->pagesize = dwPageSize;
-	uvm->npages = (dwlTotal + dwPageSize - 1) / dwPageSize;
-	uvm->free = (dwlAvail + dwPageSize - 1) / dwPageSize;
+		dwlTotal = msInfo.ullTotalVirtual;
+		dwlAvail = msInfo.ullAvailVirtual;
+		dwlUsed = dwlTotal - dwlAvail;
 
-	return(0);
+		uvm->active = (dwlUsed + dwPageSize - 1) / dwPageSize;
+		uvm->inactive = (dwlAvail + dwPageSize - 1) / dwPageSize;
+
+	}else{
+		result -= errno_posix(GetLastError());
+
+	}
+	return(result);
 }
 int 
 sysctl_VM(const int *name, void *oldp, size_t *oldlenp, void *newp, size_t newlen)
