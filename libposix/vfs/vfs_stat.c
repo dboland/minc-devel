@@ -38,7 +38,6 @@ vfs_fstat(WIN_VNODE *Node, WIN_VATTR *Result)
 	BOOL bResult = FALSE;
 
 	switch (Node->FSType){
-		case FS_TYPE_CHAR:
 		case FS_TYPE_DISK:
 			bResult = disk_fstat(Node, Result);
 			break;
@@ -46,6 +45,7 @@ vfs_fstat(WIN_VNODE *Node, WIN_VATTR *Result)
 		case FS_TYPE_PDO:
 			bResult = pdo_fstat(Node, Result);
 			break;
+		case FS_TYPE_CHAR:
 		case FS_TYPE_WINSOCK:
 		case FS_TYPE_PIPE:
 			bResult = pipe_fstat(Node, Result);

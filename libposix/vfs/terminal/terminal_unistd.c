@@ -174,14 +174,17 @@ BOOL
 tty_revoke(WIN_TTY *Terminal)
 {
 	BOOL bResult = FALSE;
+	WIN_DEVICE *pwDevice = DEVICE(Terminal->DeviceId);
 
-	switch (Terminal->FSType){
-		case FS_TYPE_PDO:
-		case FS_TYPE_TERMINAL:
-			bResult = pdo_revoke(DEVICE(Terminal->DeviceId), Terminal);
-			break;
-		default:
-			SetLastError(ERROR_BAD_DEVICE);
+	if (!CloseHandle(Terminal->Output)){
+		WIN_ERR("CloseHandle(%d): %s\n", Terminal->Output, win_strerror(GetLastError()));
+	}else if (!CloseHandle(Terminal->Input)){
+		WIN_ERR("CloseHandle(%d): %s\n", Terminal->Input, win_strerror(GetLastError()));
+	}else{
+		ZeroMemory(Terminal, sizeof(WIN_TTY));
+		pwDevice->FSType = FS_TYPE_PDO;
+		pwDevice->Flags = WIN_DVF_PDO_READY;
+		bResult = TRUE;
 	}
 	return(bResult);
 }

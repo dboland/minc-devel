@@ -435,7 +435,9 @@ vfs_revoke(WIN_VNODE *Node)
 	 * to reclaim it, leaving the two of them fighting over it.
 	 * The console is owned by init. Basta.
 	 */
-	if (!win_group_member(&SidAdmins)){
+	if (!CloseHandle(Node->Object)){
+		return(FALSE);
+	}else if (!win_group_member(&SidAdmins)){
 		SetLastError(ERROR_PRIVILEGE_NOT_HELD);
 	}else switch (Node->DeviceType){
 		case DEV_TYPE_CONSOLE:

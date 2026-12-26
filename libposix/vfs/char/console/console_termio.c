@@ -43,9 +43,6 @@ con_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 		Terminal->Event = Terminal->Input;
 		SetConsoleTextAttribute(Terminal->Output, BACKGROUND_DEFAULT | FOREGROUND_DEFAULT);
 		SetConsoleOutputCP(CP_UTF8);
-		Device->FSType = FS_TYPE_TERMINAL;
-		Device->Index = Terminal->Index;
-		Device->Event = Device->Input;
 		bResult = TRUE;
 	}
 	return(bResult);
