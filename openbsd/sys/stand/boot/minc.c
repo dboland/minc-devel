@@ -155,7 +155,7 @@ int
 console(pid_t pid)
 {
 	if (pid > 1){
-		setsid();
+//		setsid();
 		getty("ptm");
 	}else{
 		mountfs();

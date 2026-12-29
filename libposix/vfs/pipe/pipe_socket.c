@@ -48,14 +48,14 @@ pipe_socket(INT Family, INT Type, INT Protocol, WIN_VNODE *Result)
 	return(bResult);
 }
 BOOL 
-pipe_bind(WIN_TASK *Task, WIN_VNODE *Node, LPSOCKADDR Name, INT Length)
+pipe_bind(WIN_VNODE *Node, LPSOCKADDR Name, INT Length)
 {
 	BOOL bResult = FALSE;
 	WIN_MODE wMode = {WIN_VSOCK, WIN_S_IRW, WIN_S_IRW, WIN_S_IRW, 0};
 	WCHAR szName[MAX_GUID];
 
 	if (pipe_F_GETPATH(Node->Handle, szName)){
-		bResult = pipe_mknod(Task, (LPWSTR)Name->sa_data, &wMode, szName);
+		bResult = pipe_mknod((LPWSTR)Name->sa_data, &wMode, szName);
 	}
 	return(bResult);
 }

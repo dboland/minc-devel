@@ -35,40 +35,13 @@
 #define INTERFACE_ROOT	L"SYSTEM\\CurrentControlSet\\Control\\DeviceClasses\\"
 #define MOUNT_ROOT	L"SYSTEM\\MountedDevices\\"
 #define CONSOLE_ROOT	L"Console\\"
-#define BIOS_ROOT	L"HARDWARE\DESCRIPTION\System\\"
-
-/****************************************************/
-
-LPWSTR 
-RegReadPath(LPCWSTR Src, LPWSTR Dest)
-{
-	WCHAR C;
-	LONG lDepth = 0;
-	WCHAR *pszBase = NULL;
-
-	while (C = *Src++){
-		if (C == '#'){
-			if (lDepth < 2){
-				C = '\\';
-			}
-			lDepth++;
-			pszBase = Dest;
-		}
-		*Dest++ = C;
-	}
-	if (pszBase){
-		*pszBase++ = 0;
-	}
-	*Dest = 0;
-	return(pszBase);
-}
+#define BIOS_ROOT	L"HARDWARE\\DESCRIPTION\\System\\"
 
 /****************************************************/
 
 WIN_NAMEIDATA *
 reg_namei(WIN_NAMEIDATA *Result, DWORD FileType, LPCWSTR Source)
 {
-	Result->FSType = FS_TYPE_REGISTRY;
 	switch (FileType){
 		case REG_DRIVER:
 			Result->R = win_wcpcpy(Result->Resolved, DRIVER_ROOT);
@@ -88,7 +61,9 @@ reg_namei(WIN_NAMEIDATA *Result, DWORD FileType, LPCWSTR Source)
 		default:
 			Result->R = Result->Resolved;
 	}
+	Result->FSType = FS_TYPE_REGISTRY;
 	Result->FileType = FileType;
-	Result->R = RegReadPath(Source, Result->R);
+	Result->R = win_wcpcpy(Result->R, Source);
+	Result->Last = Result->R - 1;
 	return(Result);
 }

@@ -57,7 +57,7 @@ pipe_fstat(WIN_VNODE *Node, WIN_VATTR *Result)
 	return(bResult);
 }
 BOOL 
-pipe_mknod(WIN_TASK *Task, LPWSTR FileName, WIN_MODE *Mode, LPWSTR NtName)
+pipe_mknod(LPWSTR FileName, WIN_MODE *Mode, LPWSTR NtName)
 {
 	BOOL bResult = FALSE;
 	SECURITY_DESCRIPTOR sd;

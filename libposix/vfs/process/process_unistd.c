@@ -82,7 +82,8 @@ proc_dup(WIN_TASK *Parent, WIN_THREAD_STRUCT *Thread)
 	ptResult->Handle = Thread->Handle;
 	ptResult->ParentId = Parent->TaskId;
 	ptResult->Depth = Parent->Depth + 1;
-	ptResult->GroupId = Parent->GroupId;
+//	ptResult->GroupId = Parent->GroupId;
+	ptResult->GroupId = Parent->TaskId;
 	ptResult->SessionId = Parent->SessionId;
 	ptResult->TerminalId = Parent->TerminalId;
 	ptResult->MountId = Parent->MountId;
@@ -110,9 +111,10 @@ proc_setsid(WIN_TASK *Task)
 {
 	BOOL bResult = FALSE;
 
-	if (Task->TaskId == Task->GroupId){
+	if (Task->GroupId == Task->TaskId){
 		SetLastError(ERROR_INVALID_OPERATION);
 	}else{
+//		FreeConsole();
 		Task->GroupId = Task->TaskId;
 		Task->SessionId = Task->TaskId;
 		bResult = TRUE;

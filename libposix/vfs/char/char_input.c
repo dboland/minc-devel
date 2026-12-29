@@ -30,14 +30,6 @@
 
 #include <wincon.h>
 
-/* The Vista Console can go into full XTerm mode. This gets you:
- * overall faster screen drawing;
- * beautiful mouse scrolling in vim;
- * colour coded file listings on remote Linux systems;
- * the alternate screen feature (MS calls it 'application mode');
- * extended UTF-8 characters (line drawing and underlining).
- */
-
 #define CON_MODE_INPUT	(ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_WINDOW_INPUT \
 	| ENABLE_PROCESSED_INPUT)
 

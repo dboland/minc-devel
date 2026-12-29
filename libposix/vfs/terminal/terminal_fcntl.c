@@ -33,9 +33,9 @@
 /****************************************************/
 
 HANDLE 
-tty_F_OSFHANDLE(WIN_TTY *Terminal, DWORD Index)
+tty_F_OSFHANDLE(WIN_TTY *Terminal, DWORD FileId)
 {
-	if (!Index){
+	if (!FileId){
 		return(Terminal->Input);
 	}else{
 		return(Terminal->Output);

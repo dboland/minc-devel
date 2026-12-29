@@ -694,6 +694,48 @@ sys_pwrite(call_t call, int fd, const void *buf, size_t nbytes, off_t offset)
 
 /****************************************************/
 
+pid_t 
+sys_getpid(call_t call)
+{
+	WIN_TASK *pwTask = call.Task;
+
+	return(pwTask->TaskId);
+}
+pid_t 
+sys_getppid(call_t call)
+{
+	WIN_TASK *pwTask = call.Task;
+
+	return(pwTask->ParentId);
+}
+pid_t 
+sys_getsid(call_t call, pid_t pid)
+{
+	pid_t result = 0;
+	WIN_TASK *pwTask = call.Task;
+
+	if (pid < 0 || pid >= CHILD_MAX){
+		result = -EINVAL;
+	}else if (!pid){
+		result = pwTask->SessionId;
+	}else{
+		result = __Tasks[pid].SessionId;
+	}
+	return(result);
+}
+pid_t 
+sys_setsid(call_t call)
+{
+	pid_t result = 0;
+	WIN_TASK *pwTask = call.Task;
+
+	if (!proc_setsid(pwTask)){
+		result -= errno_posix(GetLastError());
+	}else{
+		result = pwTask->SessionId;
+	}
+	return(result);
+}
 int 
 sys_getthrid(call_t call)
 {

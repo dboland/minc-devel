@@ -41,7 +41,6 @@ RegOpenFile(HKEY Key, LPCWSTR Path, REGSAM Access, WIN_VNODE *Result)
 
 	lResult = RegOpenKeyExW(Key, Path, 0, Access, &hkResult);
 	if (lResult != ERROR_SUCCESS){
-//		SetLastError(lResult);
 		WIN_ERR("RegOpenKeyEx(%ls): %s\n", Path, win_strerror(lResult));
 	}else{
 		Result->Key = hkResult;

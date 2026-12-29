@@ -97,6 +97,36 @@ use the **mkent** command:
 
 	mkent resolv
 
+## Pseudo TTY
+
+The openpty() API provides a pseudo terminal (PTY) for programs that 
+implement virtual terminals. To test this feature, I created the 
+**xterm** program. The Windows Vista Console can go into full XTerm 
+mode. This gets you:
+
+* overall faster screen drawing;
+* beautiful mouse scrolling in vim;
+* colour coded file listings on remote Linux systems;
+* the alternate screen feature (MS calls it 'application mode');
+* extended UTF-8 characters (line drawing and underlining).
+
+If you like to try it out (Vista and onwards), you can create a 
+Shortcut to the *minc.exe* executable by right-clicking it and 
+choosing **Create Shortcut**. Rename the Shortcut to 'XTerm' 
+and move it to your Desktop.
+
+Now, right-click the *XTerm* Shortcut and choose **Properties**. You 
+will see a textbox containing the command to start MinC. Add the 
+parameters to start as an X Terminal, like so:
+
+	C:\MinC\minc.exe xterm -h
+
+The *-h* flag is for starting in your *home* directory. Note that 
+pasting text into the X Terminal can only be done by copying some 
+text and right-clicking the mouse. There is a facility for pasting 
+text using the keyboard (Shift+Insert), but I did not implement it 
+yet. Create an issue if you want it working.
+
 ## Contribute
 
 If you want to contribute to the MinC project, these are the rules of 

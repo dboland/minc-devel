@@ -62,6 +62,7 @@ typedef int INT;
 typedef unsigned int UINT,*PUINT,*LPUINT;
 
 #include "winnt.h"
+#include "ntapi.h"
 
 typedef UINT_PTR WPARAM;
 typedef LONG_PTR LPARAM;

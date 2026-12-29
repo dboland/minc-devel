@@ -7,6 +7,7 @@
 #include "win/windows.h"
 #include "win/winsock2.h"
 #include "win/iphlpapi.h"
+#include "win/ntapi.h"
 #include "win/aclapi.h"
 #include "win/ntdll.h"
 #include "win_posix.h"
