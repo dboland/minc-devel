@@ -42,10 +42,7 @@ tty_poll(WIN_TTY *Terminal, BSD_POLLFD *Info, DWORD *Result)
 			bResult = con_poll(Terminal->Input, Info, Result);
 			break;
 		case DEV_TYPE_PTY:	/* PTY slave */
-			bResult = pty_poll(Terminal->Input, Info, Result);
-			break;
-		case DEV_TYPE_PCCOM:
-			bResult = pdo_poll(DEVICE(Terminal->DeviceId), Info, Result);
+			bResult = pty_poll(Terminal, Info, Result);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);

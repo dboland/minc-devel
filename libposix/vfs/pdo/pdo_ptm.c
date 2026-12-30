@@ -35,7 +35,33 @@
 BOOL 
 ptm_open(WIN_DEVICE *Device, WIN_FLAGS *Flags, WIN_VNODE *Result)
 {
-	Result->DeviceType = Device->DeviceType;
-	Result->DeviceId = Device->DeviceId;
-	return(TRUE);
+	BOOL bResult = FALSE;
+
+	if (Device){
+		Result->DeviceType = Device->DeviceType;
+		Result->DeviceId = Device->DeviceId;
+		bResult = TRUE;
+	}
+	return(bResult);
+}
+BOOL 
+ptm_poll(HANDLE Handle, BSD_POLLFD *Info, DWORD *Result)
+{
+	BOOL bResult = TRUE;
+	DWORD dwAvail = 0;
+	SHORT sResult = BSD_POLLERR;
+	SHORT sMask = Info->Events | BSD_POLLIGNORE;
+	DWORD dwMessage = 0;
+
+	if (!PeekNamedPipe(Handle, NULL, 0, NULL, &dwAvail, &dwMessage)){
+		bResult = FALSE;
+	}else if (dwAvail || dwMessage){
+		sResult = BSD_POLLIN;
+	}else{
+		sResult = BSD_POLLOUT;
+	}
+	if (Info->Result = sResult & sMask){
+		*Result += 1;
+	}
+	return(bResult);
 }

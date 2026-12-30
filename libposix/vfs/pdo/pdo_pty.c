@@ -33,42 +33,106 @@
 /****************************************************/
 
 BOOL 
-pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
+pty_TIOCGWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
-	HANDLE hOutput = NULL;
-	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
 
-	if (!Terminal){
-		return(FALSE);
-	}else if (CreatePipe(&Terminal->Input, &hOutput, &sa, WIN_MAX_INPUT)){
-		Terminal->Event = Device->Event;
-		/* cross-connect the outputs */
-		Terminal->Output = Device->Output;
-		Device->Output = hOutput;
-		bResult = TRUE;
-	}else{
-		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
+	switch (Terminal->FSType){
+		case FS_TYPE_PDO:
+			bResult = con_TIOCGWINSZ(Terminal, WinSize);
+			break;
+		case FS_TYPE_TERMINAL:
+			*WinSize = Terminal->WinSize;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }
 BOOL 
-pty_PTMGET(WIN_TTY *Terminal, WIN_DEVICE *Device, BSD_PTMGET *Result)
+pty_TIOCSWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
-	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
 
-	if (!Terminal){
-		return(FALSE);
-	}else if (CreatePipe(&Device->Input, &Device->Output, &sa, WIN_MAX_INPUT)){
-		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
-		Device->Index = Terminal->Index;
-		Terminal->FSType = FS_TYPE_TERMINAL;	/* ioctl(TIOCSCTTY) */
-		win_strlcpy(Result->MName, Device->Name, 16);
-		win_strlcpy(Result->SName, Terminal->Name, 16);
-		bResult = TRUE;
-	}else{
-		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
+	switch (Terminal->FSType){
+		case FS_TYPE_PDO:
+			bResult = con_TIOCSWINSZ(Terminal, WinSize);
+			break;
+		case FS_TYPE_TERMINAL:
+			Terminal->WinSize = *WinSize;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+pty_TIOCDRAIN(WIN_TTY *Terminal)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_PDO:
+			bResult = con_TIOCDRAIN(Terminal);
+			break;
+		case FS_TYPE_TERMINAL:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+pty_TIOCFLUSH(WIN_TTY *Terminal)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_PDO:
+			bResult = con_TIOCFLUSH(Terminal);
+			break;
+		case FS_TYPE_TERMINAL:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+pty_TIOCSETA(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_PDO:
+			bResult = con_TIOCSETA(Terminal, Attribs);
+			break;
+		case FS_TYPE_TERMINAL:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_PDO:
+			bResult = con_TIOCSCTTY(Terminal, Device);
+			break;
+		case FS_TYPE_TERMINAL:
+			bResult = tty_TIOCSCTTY(Terminal, Device);
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }
@@ -76,23 +140,19 @@ pty_PTMGET(WIN_TTY *Terminal, WIN_DEVICE *Device, BSD_PTMGET *Result)
 /****************************************************/
 
 BOOL 
-pty_poll(HANDLE Handle, BSD_POLLFD *Info, DWORD *Result)
+pty_poll(WIN_TTY *Terminal, BSD_POLLFD *Info, DWORD *Result)
 {
-	BOOL bResult = TRUE;
-	DWORD dwAvail = 0;
-	SHORT sResult = BSD_POLLERR;
-	SHORT sMask = Info->Events | BSD_POLLIGNORE;
-	DWORD dwMessage = 0;
+	BOOL bResult = FALSE;
 
-	if (!PeekNamedPipe(Handle, NULL, 0, NULL, &dwAvail, &dwMessage)){
-		bResult = FALSE;
-	}else if (dwAvail || dwMessage){
-		sResult = BSD_POLLIN;
-	}else{
-		sResult = BSD_POLLOUT;
-	}
-	if (Info->Result = sResult & sMask){
-		*Result += 1;
+	switch (Terminal->FSType){
+		case FS_TYPE_PDO:
+			bResult = con_poll(Terminal->Input, Info, Result);
+			break;
+		case FS_TYPE_TERMINAL:
+			bResult = ptm_poll(Terminal->Input, Info, Result);
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
 	}
 	return(bResult);
 }

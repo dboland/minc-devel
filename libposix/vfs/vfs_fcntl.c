@@ -74,7 +74,7 @@ vfs_F_INHERIT(WIN_VNODE *Node, HANDLE Process)
 			bResult = pipe_F_DUPFD(Node, Process, dwOptions, Node);
 			break;
 		case FS_TYPE_CHAR:
-			bResult = TRUE;
+			bResult = TRUE;		/* don't dup/close the raw device */
 			break;
 		case FS_TYPE_TERMINAL:
 		case FS_TYPE_PDO:

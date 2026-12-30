@@ -29,6 +29,5 @@
  */
 
 #include "terminal_poll.c"
-#include "terminal_termio.c"
 #include "terminal_fcntl.c"
 #include "terminal_unistd.c"

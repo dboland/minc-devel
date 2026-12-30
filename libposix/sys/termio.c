@@ -221,6 +221,8 @@ term_TIOCSFLAGS(WIN_VNODE *Node, UINT *Flags)
 {
 	int result = 0;
 
+	/* /usr/include/ttyent.h
+	 */
 	if (!vfs_TIOCSFLAGS(Node, *Flags)){
 		result -= errno_posix(GetLastError());
 	}

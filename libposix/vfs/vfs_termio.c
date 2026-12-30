@@ -41,12 +41,15 @@ vfs_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
 			break;
-		case DEV_TYPE_PCCOM:
 		case DEV_TYPE_PTY:
-			bResult = tty_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
+			bResult = pty_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
 			break;
 		case DEV_TYPE_SCREEN:
 			bResult = screen_TIOCGWINSZ(Node->Handle, WinSize);
+			break;
+		case DEV_TYPE_PCCOM:
+			*WinSize = __Terminals[Node->Index].WinSize;
+			bResult = TRUE;
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
@@ -62,12 +65,15 @@ vfs_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
 			break;
-		case DEV_TYPE_PCCOM:
 		case DEV_TYPE_PTY:
-			bResult = tty_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
+			bResult = pty_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
 			break;
 		case DEV_TYPE_SCREEN:
 			bResult = screen_TIOCSWINSZ(Node->Handle, WinSize);
+			break;
+		case DEV_TYPE_PCCOM:
+			__Terminals[Node->Index].WinSize = *WinSize;
+			bResult = TRUE;
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
@@ -83,12 +89,14 @@ vfs_TIOCDRAIN(WIN_VNODE *Node)
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCDRAIN(TERMINAL(Node->Index));
 			break;
-		case DEV_TYPE_PCCOM:
 		case DEV_TYPE_PTY:
-			bResult = tty_TIOCDRAIN(TERMINAL(Node->Index));
+			bResult = pty_TIOCDRAIN(TERMINAL(Node->Index));
 			break;
 		case DEV_TYPE_SCREEN:
 			bResult = TRUE;		/* CONOUT$ not buffered */
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = TRUE;
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
@@ -104,12 +112,14 @@ vfs_TIOCFLUSH(WIN_VNODE *Node)
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCFLUSH(TERMINAL(Node->Index));
 			break;
-		case DEV_TYPE_PCCOM:
 		case DEV_TYPE_PTY:
-			bResult = tty_TIOCFLUSH(TERMINAL(Node->Index));
+			bResult = pty_TIOCFLUSH(TERMINAL(Node->Index));
 			break;
 		case DEV_TYPE_INPUT:
 			bResult = input_TIOCFLUSH(Node->Handle);
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = TRUE;
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
@@ -128,15 +138,17 @@ vfs_TIOCSETA(WIN_VNODE *Node, BSD_TERMIO *Attribs, BOOL Flush, BOOL Drain)
 		case DEV_TYPE_CONSOLE:
 			bResult = con_TIOCSETA(TERMINAL(Node->Index), Attribs);
 			break;
-		case DEV_TYPE_PCCOM:
 		case DEV_TYPE_PTY:
-			bResult = tty_TIOCSETA(TERMINAL(Node->Index), Attribs);
+			bResult = pty_TIOCSETA(TERMINAL(Node->Index), Attribs);
 			break;
 		case DEV_TYPE_INPUT:
 			bResult = input_TIOCSETA(Node->Handle, Attribs);
 			break;
 		case DEV_TYPE_SCREEN:
 			bResult = screen_TIOCSETA(Node->Handle, Attribs);
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = TRUE;
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
@@ -173,10 +185,10 @@ vfs_TIOCSCTTY(WIN_VNODE *Node)
 	 */
 	switch (Node->FSType){
 		case FS_TYPE_PDO:
-			bResult = pdo_TIOCSCTTY(tty_attach(Node), DEVICE(Node->DeviceId));
+			bResult = pdo_TIOCSCTTY(DEVICE(Node->DeviceId), tty_attach(Node));
 			break;
 		case FS_TYPE_TERMINAL:
-			bResult = pty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId));
+			bResult = tty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId));
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);
@@ -193,7 +205,7 @@ vfs_PTMGET(WIN_VNODE *Node, BSD_PTMGET *Result)
 	 */
 	switch (Node->FSType){
 		case FS_TYPE_PDO:
-			bResult = pty_PTMGET(tty_attach(Node), DEVICE(Node->DeviceId), Result);
+			bResult = pdo_PTMGET(DEVICE(Node->DeviceId), tty_attach(Node), Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_DEVICE);
@@ -205,10 +217,8 @@ vfs_TIOCGPGRP(WIN_VNODE *Node, UINT *Result)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_PCCOM:
+	switch (Node->FSType){
+		case FS_TYPE_TERMINAL:
 			bResult = tty_TIOCGPGRP(TERMINAL(Node->Index), Result);
 			break;
 		default:
@@ -221,10 +231,8 @@ vfs_TIOCSPGRP(WIN_VNODE *Node, UINT GroupId)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_PCCOM:
+	switch (Node->FSType){
+		case FS_TYPE_TERMINAL:
 			bResult = tty_TIOCSPGRP(TERMINAL(Node->Index), GroupId);
 			break;
 		default:
@@ -237,10 +245,11 @@ vfs_TIOCGFLAGS(WIN_VNODE *Node, UINT *Result)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_PCCOM:
+	switch (Node->FSType){
+		case FS_TYPE_PDO:
+			bResult = pdo_TIOCGFLAGS(DEVICE(Node->DeviceType), Result);
+			break;
+		case FS_TYPE_TERMINAL:
 			bResult = tty_TIOCGFLAGS(TERMINAL(Node->Index), Result);
 			break;
 		default:
@@ -253,10 +262,11 @@ vfs_TIOCSFLAGS(WIN_VNODE *Node, UINT Flags)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_PCCOM:
+	switch (Node->FSType){
+		case FS_TYPE_PDO:
+			bResult = pdo_TIOCSFLAGS(DEVICE(Node->DeviceType), Flags);
+			break;
+		case FS_TYPE_TERMINAL:
 			bResult = tty_TIOCSFLAGS(TERMINAL(Node->Index), Flags);
 			break;
 		default:

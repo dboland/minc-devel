@@ -42,6 +42,92 @@ BSD_TERMIO __TTYDefaults = {BSD_TTYDEF_IFLAG, BSD_TTYDEF_OFLAG, BSD_TTYDEF_CFLAG
 /****************************************************/
 
 BOOL 
+tty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
+{
+	BOOL bResult = FALSE;
+	HANDLE hOutput = NULL;
+	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
+
+	if (!Terminal){
+		return(FALSE);
+	}else if (CreatePipe(&Terminal->Input, &hOutput, &sa, WIN_MAX_INPUT)){
+		Terminal->Event = Device->Event;
+		/* cross-connect the outputs */
+		Terminal->Output = Device->Output;
+		Device->Output = hOutput;
+		bResult = TRUE;
+	}else{
+		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCGPGRP(WIN_TTY *Terminal, UINT *Result)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
+			*Result = Terminal->GroupId;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCSPGRP(WIN_TTY *Terminal, UINT GroupId)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->FSType){
+		case FS_TYPE_PDO:
+		case FS_TYPE_TERMINAL:
+			Terminal->GroupId = GroupId;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCGFLAGS(WIN_TTY *Terminal, UINT *Result)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_PCCOM:
+			*Result = Terminal->Attribs.CFlags;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCSFLAGS(WIN_TTY *Terminal, UINT Flags)
+{
+	BOOL bResult = FALSE;
+	UINT uiFlags = Terminal->Attribs.CFlags & 0xFFFF;
+
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_PCCOM:
+			Terminal->Attribs.CFlags = uiFlags | Flags;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_CTX_NOT_CONSOLE);
+	}
+	return(bResult);
+}
+
+/****************************************************/
+
+BOOL 
 tty_open(WIN_TTY *Terminal, WIN_FLAGS *Flags, WIN_VNODE *Result)
 {
 	Result->DeviceType = Terminal->DeviceType;
@@ -49,6 +135,7 @@ tty_open(WIN_TTY *Terminal, WIN_FLAGS *Flags, WIN_VNODE *Result)
 	Result->Index = Terminal->Index;
 	Result->Event = Terminal->Event;
 	Result->FSType = FS_TYPE_TERMINAL;
+//vfs_ktrace(L"tty_open", STRUCT_VNODE, Result);
 	return(TRUE);
 }
 WIN_TTY *
