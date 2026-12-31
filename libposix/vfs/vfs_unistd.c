@@ -94,7 +94,7 @@ vfs_closefrom(WIN_VNODE Nodes[])
 	}
 }
 BOOL 
-vfs_read(WIN_TASK *Task, WIN_VNODE *Node, LPVOID Buffer, DWORD Size, DWORD *Result)
+vfs_read(WIN_VNODE *Node, LPVOID Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
 
@@ -103,19 +103,19 @@ vfs_read(WIN_TASK *Task, WIN_VNODE *Node, LPVOID Buffer, DWORD Size, DWORD *Resu
 			bResult = ReadFile(Node->Handle, Buffer, Size, Result, NULL);
 			break;
 		case FS_TYPE_WINSOCK:
-			bResult = ws2_read(Task, Node, Buffer, Size, Result);
+			bResult = ws2_read(Node, Buffer, Size, Result);
 			break;
 		case FS_TYPE_PIPE:
-			bResult = pipe_read(Task, Node, Buffer, Size, Result);
+			bResult = pipe_read(Node, Buffer, Size, Result);
 			break;
 		case FS_TYPE_CHAR:
-			bResult = char_read(Task, Node, Buffer, Size, Result);
+			bResult = char_read(Node, Buffer, Size, Result);
 			break;
 		case FS_TYPE_PDO:
 			bResult = pdo_read(DEVICE(Node->DeviceId), Buffer, Size, Result);
 			break;
 		case FS_TYPE_TERMINAL:
-			bResult = tty_read(Task, TERMINAL(Node->Index), Buffer, Size, Result);
+			bResult = tty_read(TERMINAL(Node->Index), Buffer, Size, Result);
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);

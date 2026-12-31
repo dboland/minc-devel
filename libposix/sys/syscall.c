@@ -143,7 +143,7 @@ shebang_win(WIN_TASK *Task, WIN_VNODE *Node, WIN_NAMEIDATA *Path, const char *fi
 		SetLastError(ERROR_PATH_BUSY);
 	}else if (Node->FSType != FS_TYPE_DISK){
 		SetLastError(ERROR_ACCESS_DENIED);
-	}else if (!vfs_read(Task, Node, line, MAXLINE, &dwRead)){
+	}else if (!vfs_read(Node, line, MAXLINE, &dwRead)){
 		bResult = FALSE;
 	}else if (line[0] == 'M' && line[1] == 'Z'){	/* hello Mark Zbikowski */
 		win_wcstombs(Result, Path->Resolved, WIN_PATH_MAX);

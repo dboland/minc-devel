@@ -33,7 +33,7 @@
 /****************************************************/
 
 BOOL 
-TTYGetString(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
+TTYGetString(WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
 	OVERLAPPED ovl = {0, 0, 0, 0, Terminal->Event};
@@ -108,7 +108,7 @@ TTYCarriageReturn(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
 /****************************************************/
 
 BOOL 
-tty_read(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
+tty_read(WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = TRUE;
 	UINT uiFlags = Terminal->Attribs.IFlags;
@@ -116,7 +116,7 @@ tty_read(WIN_TASK *Task, WIN_TTY *Terminal, LPSTR Buffer, DWORD Size, DWORD *Res
 	LONG lSize;
 	UCHAR C;
 
-	if (!TTYGetString(Task, Terminal, Buffer, Size, &lSize)){
+	if (!TTYGetString(Terminal, Buffer, Size, &lSize)){
 		return(FALSE);
 	}else while (lSize--){
 		C = *Buffer;

@@ -38,9 +38,6 @@ pdo_poll(WIN_DEVICE *Device, BSD_POLLFD *Info, DWORD *Result)
 	BOOL bResult = FALSE;
 
 	switch (Device->DeviceType){
-//		case DEV_TYPE_CONSOLE:
-//			bResult = con_poll(Device, Info, Result);
-//			break;
 		case DEV_TYPE_PTY:	/* PTY master */
 			bResult = ptm_poll(Device->Input, Info, Result);
 			break;

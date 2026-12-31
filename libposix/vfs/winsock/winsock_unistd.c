@@ -51,7 +51,7 @@ ws2_close(WIN_VNODE *Node)
 	return(bResult);
 }
 BOOL 
-ws2_read(WIN_TASK *Task, WIN_VNODE *Node, LPSTR Buffer, DWORD Size, DWORD *Result)
+ws2_read(WIN_VNODE *Node, LPSTR Buffer, DWORD Size, DWORD *Result)
 {
 	BOOL bResult = FALSE;
 	OVERLAPPED ovl = {0, 0, 0, 0, Node->Event};

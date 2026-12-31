@@ -56,7 +56,7 @@ BOOL vfs_chdir(WIN_TASK *Task, WIN_NAMEIDATA *Path);
 BOOL vfs_sync(VOID);
 BOOL vfs_chroot(WIN_NAMEIDATA *Path);
 BOOL vfs_revoke(WIN_VNODE *Node);
-BOOL vfs_read(WIN_TASK *Task, WIN_VNODE *Node, LPVOID Buffer, DWORD Size, DWORD *Result);
+BOOL vfs_read(WIN_VNODE *Node, LPVOID Buffer, DWORD Size, DWORD *Result);
 BOOL vfs_write(WIN_VNODE *Node, LPCVOID Buffer, DWORD Size, DWORD *Result);
 BOOL vfs_pwrite(WIN_VNODE *Node, LPCVOID Buffer, DWORD Size, DWORDLONG Offset, DWORD *Result);
 BOOL vfs_pread(WIN_TASK *Task, WIN_VNODE *Node, LPVOID Buffer, DWORD Size, DWORDLONG Offset, DWORD *Result);
@@ -156,7 +156,7 @@ BOOL vfs_lookup(HANDLE Handle, WIN_VNODE *Result);
 /* vfs_uio.c */
 
 BOOL vfs_writev(WIN_VNODE *Node, const WIN_IOVEC Data[], DWORD Count, DWORD *Result);
-BOOL vfs_readv(WIN_TASK *Task, WIN_VNODE *Node, const WIN_IOVEC Data[], LONG Count, ULONG *Result);
+BOOL vfs_readv(WIN_VNODE *Node, const WIN_IOVEC Data[], LONG Count, ULONG *Result);
 
 /* vfs_resource.c */
 
