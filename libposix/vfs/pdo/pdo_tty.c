@@ -148,9 +148,10 @@ tty_TIOCGPGRP(WIN_TTY *Terminal, UINT *Result)
 {
 	BOOL bResult = FALSE;
 
-	switch (Terminal->FSType){
-		case FS_TYPE_PDO:
-		case FS_TYPE_TERMINAL:
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
+		case DEV_TYPE_PTY:
+		case DEV_TYPE_PCCOM:
 			*Result = Terminal->GroupId;
 			bResult = TRUE;
 			break;
@@ -164,9 +165,10 @@ tty_TIOCSPGRP(WIN_TTY *Terminal, UINT GroupId)
 {
 	BOOL bResult = FALSE;
 
-	switch (Terminal->FSType){
-		case FS_TYPE_PDO:
-		case FS_TYPE_TERMINAL:
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
+		case DEV_TYPE_PTY:
+		case DEV_TYPE_PCCOM:
 			Terminal->GroupId = GroupId;
 			bResult = TRUE;
 			break;
