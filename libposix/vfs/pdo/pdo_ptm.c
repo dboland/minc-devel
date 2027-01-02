@@ -33,6 +33,49 @@
 /****************************************************/
 
 BOOL 
+ptm_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
+{
+	BOOL bResult = FALSE;
+	HANDLE hOutput = NULL;
+	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
+
+	if (!Terminal){
+		return(FALSE);
+	}else if (CreatePipe(&Terminal->Input, &hOutput, &sa, WIN_MAX_INPUT)){
+		Terminal->Event = Device->Event;
+		/* cross-connect the outputs */
+		Terminal->Output = Device->Output;
+		Device->Output = hOutput;
+		bResult = TRUE;
+	}else{
+		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
+	}
+	return(bResult);
+}
+BOOL 
+ptm_PTMGET(WIN_DEVICE *Device, WIN_TTY *Terminal, BSD_PTMGET *Result)
+{
+	BOOL bResult = FALSE;
+	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
+
+	if (!Terminal){
+		return(FALSE);
+	}else if (CreatePipe(&Device->Input, &Device->Output, &sa, WIN_MAX_INPUT)){
+		Device->Event = CreateEvent(&sa, FALSE, FALSE, NULL);
+		Device->Index = Terminal->Index;
+		Terminal->FSType = FS_TYPE_TERMINAL;	/* ioctl(TIOCSCTTY) */
+		win_strlcpy(Result->MName, Device->Name, 16);
+		win_strlcpy(Result->SName, Terminal->Name, 16);
+		bResult = TRUE;
+	}else{
+		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
+	}
+	return(bResult);
+}
+
+/****************************************************/
+
+BOOL 
 ptm_open(WIN_DEVICE *Device, WIN_FLAGS *Flags, WIN_VNODE *Result)
 {
 	BOOL bResult = FALSE;

@@ -129,7 +129,7 @@ pty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
 			bResult = con_TIOCSCTTY(Terminal, Device);
 			break;
 		case FS_TYPE_TERMINAL:
-			bResult = tty_TIOCSCTTY(Terminal, Device);
+			bResult = ptm_TIOCSCTTY(Terminal, Device);
 			break;
 		default:
 			SetLastError(ERROR_CTX_NOT_CONSOLE);

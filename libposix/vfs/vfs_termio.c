@@ -37,17 +37,14 @@ vfs_TIOCGWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
+	switch (Node->FSType){
+		case FS_TYPE_CHAR:
+			bResult = char_TIOCGWINSZ(Node, WinSize);
 			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
+		case FS_TYPE_TERMINAL:
+			bResult = tty_TIOCGWINSZ(TERMINAL(Node->Index), WinSize);
 			break;
-		case DEV_TYPE_SCREEN:
-			bResult = screen_TIOCGWINSZ(Node->Handle, WinSize);
-			break;
-		case DEV_TYPE_PCCOM:
+		case FS_TYPE_PDO:
 			*WinSize = __Terminals[Node->Index].WinSize;
 			bResult = TRUE;
 			break;
@@ -61,17 +58,14 @@ vfs_TIOCSWINSZ(WIN_VNODE *Node, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
+	switch (Node->FSType){
+		case FS_TYPE_CHAR:
+			bResult = char_TIOCSWINSZ(Node, WinSize);
 			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
+		case FS_TYPE_TERMINAL:
+			bResult = tty_TIOCSWINSZ(TERMINAL(Node->Index), WinSize);
 			break;
-		case DEV_TYPE_SCREEN:
-			bResult = screen_TIOCSWINSZ(Node->Handle, WinSize);
-			break;
-		case DEV_TYPE_PCCOM:
+		case FS_TYPE_PDO:
 			__Terminals[Node->Index].WinSize = *WinSize;
 			bResult = TRUE;
 			break;
@@ -85,17 +79,14 @@ vfs_TIOCDRAIN(WIN_VNODE *Node)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCDRAIN(TERMINAL(Node->Index));
+	switch (Node->FSType){
+		case FS_TYPE_CHAR:
+			bResult = char_TIOCDRAIN(Node);
 			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCDRAIN(TERMINAL(Node->Index));
+		case FS_TYPE_TERMINAL:
+			bResult = tty_TIOCDRAIN(TERMINAL(Node->Index));
 			break;
-		case DEV_TYPE_SCREEN:
-			bResult = TRUE;		/* CONOUT$ not buffered */
-			break;
-		case DEV_TYPE_PCCOM:
+		case FS_TYPE_PDO:
 			bResult = TRUE;
 			break;
 		default:
@@ -108,17 +99,14 @@ vfs_TIOCFLUSH(WIN_VNODE *Node)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCFLUSH(TERMINAL(Node->Index));
+	switch (Node->FSType){
+		case FS_TYPE_CHAR:
+			bResult = char_TIOCFLUSH(Node);
 			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCFLUSH(TERMINAL(Node->Index));
+		case FS_TYPE_TERMINAL:
+			bResult = tty_TIOCFLUSH(TERMINAL(Node->Index));
 			break;
-		case DEV_TYPE_INPUT:
-			bResult = input_TIOCFLUSH(Node->Handle);
-			break;
-		case DEV_TYPE_PCCOM:
+		case FS_TYPE_PDO:
 			bResult = TRUE;
 			break;
 		default:
@@ -134,20 +122,14 @@ vfs_TIOCSETA(WIN_VNODE *Node, BSD_TERMIO *Attribs, BOOL Flush, BOOL Drain)
 	if (Drain){
 		vfs_TIOCDRAIN(Node);
 	}
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-			bResult = con_TIOCSETA(TERMINAL(Node->Index), Attribs);
+	switch (Node->FSType){
+		case FS_TYPE_CHAR:
+			bResult = char_TIOCSETA(Node, Attribs);
 			break;
-		case DEV_TYPE_PTY:
-			bResult = pty_TIOCSETA(TERMINAL(Node->Index), Attribs);
+		case FS_TYPE_TERMINAL:
+			bResult = tty_TIOCSETA(TERMINAL(Node->Index), Attribs);
 			break;
-		case DEV_TYPE_INPUT:
-			bResult = input_TIOCSETA(Node->Handle, Attribs);
-			break;
-		case DEV_TYPE_SCREEN:
-			bResult = screen_TIOCSETA(Node->Handle, Attribs);
-			break;
-		case DEV_TYPE_PCCOM:
+		case FS_TYPE_PDO:
 			bResult = TRUE;
 			break;
 		default:
@@ -156,7 +138,7 @@ vfs_TIOCSETA(WIN_VNODE *Node, BSD_TERMIO *Attribs, BOOL Flush, BOOL Drain)
 	if (Flush){
 		vfs_TIOCFLUSH(Node);
 	}
-	return(TRUE);
+	return(bResult);
 }
 BOOL 
 vfs_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Attribs)
@@ -184,10 +166,10 @@ vfs_TIOCSCTTY(WIN_VNODE *Node)
 	 */
 	switch (Node->FSType){
 		case FS_TYPE_PDO:
-			bResult = pdo_TIOCSCTTY_OLD(DEVICE(Node->DeviceId), tty_attach(Node));
+			bResult = pdo_TIOCSCTTY(DEVICE(Node->DeviceId), tty_attach(Node));
 			break;
 		case FS_TYPE_TERMINAL:
-			bResult = tty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId));
+			bResult = ptm_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId));
 			break;
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);

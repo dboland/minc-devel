@@ -42,22 +42,104 @@ BSD_TERMIO __TTYDefaults = {BSD_TTYDEF_IFLAG, BSD_TTYDEF_OFLAG, BSD_TTYDEF_CFLAG
 /****************************************************/
 
 BOOL 
-tty_TIOCSCTTY(WIN_TTY *Terminal, WIN_DEVICE *Device)
+tty_TIOCGWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
 {
 	BOOL bResult = FALSE;
-	HANDLE hOutput = NULL;
-	SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, TRUE};
 
-	if (!Terminal){
-		return(FALSE);
-	}else if (CreatePipe(&Terminal->Input, &hOutput, &sa, WIN_MAX_INPUT)){
-		Terminal->Event = Device->Event;
-		/* cross-connect the outputs */
-		Terminal->Output = Device->Output;
-		Device->Output = hOutput;
-		bResult = TRUE;
-	}else{
-		WIN_ERR("CreatePipe(): %s\n", win_strerror(GetLastError()));
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
+			bResult = con_TIOCGWINSZ(Terminal, WinSize);
+			break;
+		case DEV_TYPE_PTY:
+			bResult = pty_TIOCGWINSZ(Terminal, WinSize);
+			break;
+		case DEV_TYPE_PCCOM:
+			*WinSize = Terminal->WinSize;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_BAD_FILE_TYPE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCSWINSZ(WIN_TTY *Terminal, BSD_WINSIZE *WinSize)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
+			bResult = con_TIOCSWINSZ(Terminal, WinSize);
+			break;
+		case DEV_TYPE_PTY:
+			bResult = pty_TIOCSWINSZ(Terminal, WinSize);
+			break;
+		case DEV_TYPE_PCCOM:
+			Terminal->WinSize = *WinSize;
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_BAD_FILE_TYPE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCDRAIN(WIN_TTY *Terminal)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
+			bResult = con_TIOCDRAIN(Terminal);
+			break;
+		case DEV_TYPE_PTY:
+			bResult = pty_TIOCDRAIN(Terminal);
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_BAD_FILE_TYPE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCFLUSH(WIN_TTY *Terminal)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
+			bResult = con_TIOCFLUSH(Terminal);
+			break;
+		case DEV_TYPE_PTY:
+			bResult = pty_TIOCFLUSH(Terminal);
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_BAD_FILE_TYPE);
+	}
+	return(bResult);
+}
+BOOL 
+tty_TIOCSETA(WIN_TTY *Terminal, BSD_TERMIO *Attribs)
+{
+	BOOL bResult = FALSE;
+
+	switch (Terminal->DeviceType){
+		case DEV_TYPE_CONSOLE:
+			bResult = con_TIOCSETA(Terminal, Attribs);
+			break;
+		case DEV_TYPE_PTY:
+			bResult = pty_TIOCSETA(Terminal, Attribs);
+			break;
+		case DEV_TYPE_PCCOM:
+			bResult = TRUE;
+			break;
+		default:
+			SetLastError(ERROR_BAD_FILE_TYPE);
 	}
 	return(bResult);
 }
@@ -135,7 +217,6 @@ tty_open(WIN_TTY *Terminal, WIN_FLAGS *Flags, WIN_VNODE *Result)
 	Result->Index = Terminal->Index;
 	Result->Event = Terminal->Event;
 	Result->FSType = FS_TYPE_TERMINAL;
-//vfs_ktrace(L"tty_open", STRUCT_VNODE, Result);
 	return(TRUE);
 }
 WIN_TTY *
