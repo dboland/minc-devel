@@ -102,6 +102,5 @@ pdo_TIOCSFLAGS(WIN_DEVICE *Device, UINT Flags)
 		default:
 			SetLastError(ERROR_BAD_FILE_TYPE);
 	}
-//vfs_ktrace(L"pdo_TIOCSFLAGS", STRUCT_DEVICE, Device);
 	return(bResult);
 }

@@ -45,7 +45,6 @@ null_open(WIN_FLAGS *Flags, WIN_VNODE *Result)
 		WIN_ERR("null_open(): %s\n", win_strerror(GetLastError()));
 	}else{
 		Result->Handle = hResult;
-//		Result->Event = hResult;
 		Result->FSType = FS_TYPE_CHAR;
 		Result->Flags = win_F_GETFD(hResult);
 		Result->Access = win_F_GETFL(hResult);

@@ -58,7 +58,7 @@ installer, vs. the messy online-only package manager Cygwin uses as
 an installer, or the hundreds of forks of MSYS2/MinGW of which I have 
 never been able to tell which is the "definitive" version.
 
-## Mounting
+## Mounts
 
 After installation, only the filesystem root is mounted. Installing 
 MinC is done by the administrator, which hides the network shares on 
@@ -97,7 +97,7 @@ use the **mkent** command:
 
 	mkent resolv
 
-## Pseudo TTY
+## X Terminal
 
 The openpty() API provides a pseudo terminal (PTY) for programs that 
 implement virtual terminals. To test this feature, I created the 

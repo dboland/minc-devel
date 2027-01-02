@@ -163,10 +163,9 @@ vfs_TIOCGETA(WIN_VNODE *Node, BSD_TERMIO *Attribs)
 {
 	BOOL bResult = FALSE;
 
-	switch (Node->DeviceType){
-		case DEV_TYPE_CONSOLE:
-		case DEV_TYPE_PTY:
-		case DEV_TYPE_PCCOM:
+	switch (Node->FSType){
+		case FS_TYPE_CHAR:
+		case FS_TYPE_TERMINAL:
 			bResult = TRUE;
 			break;
 		default:
@@ -185,13 +184,13 @@ vfs_TIOCSCTTY(WIN_VNODE *Node)
 	 */
 	switch (Node->FSType){
 		case FS_TYPE_PDO:
-			bResult = pdo_TIOCSCTTY(DEVICE(Node->DeviceId), tty_attach(Node));
+			bResult = pdo_TIOCSCTTY_OLD(DEVICE(Node->DeviceId), tty_attach(Node));
 			break;
 		case FS_TYPE_TERMINAL:
 			bResult = tty_TIOCSCTTY(TERMINAL(Node->Index), DEVICE(Node->DeviceId));
 			break;
 		default:
-			SetLastError(ERROR_BAD_DEVICE);
+			SetLastError(ERROR_BAD_FILE_TYPE);
 	}
 	return(bResult);
 }
@@ -208,7 +207,7 @@ vfs_PTMGET(WIN_VNODE *Node, BSD_PTMGET *Result)
 			bResult = pdo_PTMGET(DEVICE(Node->DeviceId), tty_attach(Node), Result);
 			break;
 		default:
-			SetLastError(ERROR_BAD_DEVICE);
+			SetLastError(ERROR_BAD_FILE_TYPE);
 	}
 	return(bResult);
 }
